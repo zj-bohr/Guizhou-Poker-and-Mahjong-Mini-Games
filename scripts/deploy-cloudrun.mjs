@@ -10,6 +10,7 @@
  * 用法：
  *   node scripts/deploy-cloudrun.mjs --dry-run   # 只校验本地配置，不部署
  *   node scripts/deploy-cloudrun.mjs --yes       # 部署并跳过交互确认
+ *   node scripts/deploy-cloudrun.mjs --yes --configure-service  # 仅在需改实例数/规格时加
  */
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
@@ -19,7 +20,7 @@ import { resolve } from 'node:path';
 const argv = process.argv.slice(2);
 const dryRun = argv.includes('--dry-run');
 const skipConfirm = argv.includes('--yes');
-const skipServiceConfig = argv.includes('--skip-service-config');
+const configureService = argv.includes('--configure-service');
 const envFileFlag = argv.indexOf('--env-file');
 const envFilePath = resolve(
   process.cwd(),
@@ -126,7 +127,11 @@ function runCli(cliArgs) {
 const envParamsJson = JSON.stringify(deployEnv);
 const regionArgs = ['--region', 'ap-shanghai'];
 
-if (!skipServiceConfig) {
+// 默认不先调用 service:config update：它会触发一次服务配置变更任务，
+// 紧接着 run:deploy 容易撞上 ResourceInUse。当前服务已是 1–1 / 0.5C / 1G，
+// 且 run:deploy 的 --envParamsJson 会在该版本生效并同步到服务设置。
+// 只有在确实需要改实例数/规格时才加 --configure-service，并等待配置任务结束后再执行。
+if (configureService) {
   const configArgs = [
     'service:config',
     'update',
