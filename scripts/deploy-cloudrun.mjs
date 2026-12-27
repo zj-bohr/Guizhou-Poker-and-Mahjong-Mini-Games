@@ -69,7 +69,7 @@ Object.assign(deployEnv, {
   PORT: containerPort,
   AUTH_DEV_LOGIN: 'false',
   MODERATION_MODE: 'wechat',
-  RUN_MIGRATIONS_ON_START: deployEnv.RUN_MIGRATIONS_ON_START || 'true',
+  RUN_MIGRATIONS_ON_START: deployEnv.RUN_MIGRATIONS_ON_START || 'false',
 });
 
 const problems = [];

@@ -1,0 +1,6 @@
+生成 CLI 密钥
+为保障账号安全，平台不保存密钥，生成后请妥善保管。
+pukepaimajiang
+
+wxb38462320970223f
+AAQ9G7sEAAABAAAAAADBHHOiX95Gr/7rBsowayAAAAAraAdzKm8i8JwFJ68cDOJBtIHsmv3F8e00LCv7f+tYvneM7oOIjRNlmmFkByhzkDPJOiivO0JP4mwI4gTvC4G/XVsntnmqos1cOKz/bc7GmD00CznnN9yOybGksaeSTo8ZN+/iaFA85JLfsDkU4r12DUTIZwBOZhfr/1hDFCpOHA==

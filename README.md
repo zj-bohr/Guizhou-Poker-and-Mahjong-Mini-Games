@@ -201,7 +201,11 @@ node scripts/deploy-cloudrun.mjs --yes
 npm run db:migrate:deploy -w apps/server
 ```
 
-- 如果云托管不方便单独执行迁移命令，可设置环境变量 `RUN_MIGRATIONS_ON_START=true`（容器启动命令会先执行 `prisma migrate deploy` 再启动服务）；此时建议将实例数设为 1，迁移成功后再按需扩容。
+- 数据库迁移已完成，默认 `RUN_MIGRATIONS_ON_START=false`，容器启动后立刻监听 `/healthz`，避免云托管默认 2 秒健康检查初始延迟把还在跑迁移的容器判为失败。
+- 后续 schema 变更需要迁移时，有两种方式：
+  - 单独执行一次 `npm run db:migrate:deploy -w apps/server`（或在云托管 Web Shell 执行 `npm run db:migrate:deploy`），保持 `RUN_MIGRATIONS_ON_START=false`；
+  - 临时设 `RUN_MIGRATIONS_ON_START=true` 并把云托管「服务设置 → 健康检查初始延迟」调大到 60 秒、实例数设为 1，迁移完成后改回 `false`。
+- 如果部署日志出现 `Liveness/Readiness probe failed: dial tcp ...:3000: connect: connection refused`，优先检查启动阶段是否还在执行迁移，或 Node 启动是否报错。
 
 ### 3. 生产环境变量
 

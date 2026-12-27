@@ -60,7 +60,7 @@ CREATE DATABASE IF NOT EXISTS pds CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_
 | 账号名 | `pds_app` |
 | 主机 | `%`（不开放数据库公网地址时，仅云托管内网可访问；若以后开启公网地址，应改为云托管内网网段） |
 | 权限范围 | 优先选「对象级特权 / 指定数据库」→ `pds`；若控制台只有全局权限，则选全局 |
-| 权限项（勾选） | `SELECT`、`INSERT`、`UPDATE`、`DELETE`、`CREATE`、`ALTER`、`DROP`、`INDEX`、`REFERENCES`（因为部署时 `RUN_MIGRATIONS_ON_START=true`，容器启动会执行 `prisma migrate deploy`，需要建表/改表权限；如另有 `LOCK TABLES` 也可一并勾选） |
+| 权限项（勾选） | `SELECT`、`INSERT`、`UPDATE`、`DELETE`、`CREATE`、`ALTER`、`DROP`、`INDEX`、`REFERENCES`（迁移需要建表/改表权限；如另有 `LOCK TABLES` 也可一并勾选）。当前数据库已迁移完成，默认 `RUN_MIGRATIONS_ON_START=false`，这些 DDL 权限留作后续迁移备用 |
 | 密码 | 自己生成 8–64 位强密码，至少包含大写字母、小写字母、数字、符号中的任意三种；**不要发到聊天或提交仓库** |
 | 确认密码 | 与上面一致 |
 | 备注 | `偏刀水家庭娱乐后端应用` |
@@ -135,6 +135,14 @@ curl https://express-0yfe-373704-5-1582304032.sh.run.tcloudbase.com/readyz
 ```
 
 `/healthz` 应返回 `app: 偏刀水家庭娱乐`，`/readyz` 的 `database`、`redis` 都应为 `true`。
+
+### 部署排障：Liveness / Readiness probe failed
+
+如果日志出现 `Liveness probe failed: dial tcp ...:3000: connect: connection refused`，说明健康检查时容器还没监听 3000 端口：
+
+- 若启动日志停在 `prisma migrate deploy`，说明启动阶段执行迁移超过了云托管默认的 2 秒健康检查初始延迟。数据库只需迁移一次；把 `RUN_MIGRATIONS_ON_START=false` 后重新部署即可立刻启动 Node。若确实需要启动时迁移，把「服务设置 → 健康检查初始延迟」调到 60 秒。
+- 若日志出现 Node 启动错误（如环境变量校验失败），按错误修正 `deploy/.env.production.local` 后重新部署。
+- 若报 `ResourceInUse`，先在「操作记录」等待或取消仍在运行的发布任务，再重新执行部署脚本。
 
 ## 5. 小程序后台仍需你点击的操作
 
