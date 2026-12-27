@@ -98,7 +98,14 @@ REDIS_URL=redis://<pds-redis的内网域名>:6379/0
 
 不需要密码（服务不开放公网）。然后回到 `express-0yfe` 部署后端即可。
 
-### CLI 方式（登录 CLI 后）
+### CLI 方式（登录 CLI 后，推荐）
+
+```bash
+node scripts/deploy-redis-cloudrun.mjs --dry-run
+node scripts/deploy-redis-cloudrun.mjs
+```
+
+脚本会创建 `pds-redis`（关闭公网）、部署 `deploy/redis/Dockerfile`（端口 6379）、设置实例数 `1–1` 与最小规格，并尝试从 `service:list --json` 自动提取内网域名写入 `deploy/.env.production.local` 的 `REDIS_URL`。若未能自动解析，按控制台提示复制内网域名手动填写：
 
 ```bash
 npx wxcloud service:create --envId prod-d7gm6t0mx89e9edf4 --serviceName pds-redis
