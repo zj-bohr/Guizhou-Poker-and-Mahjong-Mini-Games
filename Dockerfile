@@ -1,7 +1,6 @@
 # 微信云托管源码部署默认读取仓库根目录 Dockerfile；构建上下文为仓库根目录。
 FROM node:20-bookworm-slim AS deps
 WORKDIR /app
-ENV PRISMA_CLI_BINARY_TARGETS="native,debian-openssl-1.1.x,debian-openssl-3.0.x"
 COPY package.json package-lock.json ./
 COPY apps/server/package.json apps/server/package.json
 COPY apps/miniprogram/package.json apps/miniprogram/package.json
