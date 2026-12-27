@@ -1,0 +1,44 @@
+<view class="page privacy-page">
+  <view class="privacy-head">
+    <text class="privacy-title">{{brand.appName}}隐私协议</text>
+    <text class="privacy-meta">{{brand.edition}} · 更新日期：{{updatedAt}}</text>
+  </view>
+
+  <view class="card">
+    <text class="paragraph">欢迎使用“{{brand.appName}}”（{{brand.edition}}）。本产品仅供熟人在房间内娱乐，禁止任何形式的赌博。我们重视你的个人信息与隐私，本协议说明我们在你使用本产品时如何收集、使用、保存和保护信息。</text>
+
+    <view class="section-title">一、我们收集的信息</view>
+    <text class="paragraph">1. 登录信息：通过微信登录获取你的用户唯一标识（openid），用于创建和识别账号。openid 仅保存在服务端，不会展示给其他用户。</text>
+    <text class="paragraph">2. 基础资料：昵称，以及你后续主动设置的头像（可选）。</text>
+    <text class="paragraph">3. 房间与消息：你创建或加入的房间号、成员身份（房主、玩家或观战者）、房间内文字消息、系统提示及发送时间。</text>
+    <text class="paragraph">4. 运行日志：请求时间、接口路径、错误码等排查问题所需的技术信息。日志不记录消息正文、登录凭证或 openid。</text>
+    <text class="paragraph">5. 后续功能：语音消息、玩法投票与对局功能开放后，如需收集录音、语音文件或对局操作记录，我们会在功能上线前更新本协议并另行说明。</text>
+
+    <view class="section-title">二、我们如何使用信息</view>
+    <text class="paragraph">1. 完成登录、房间创建、成员识别、消息同步与观战展示。</text>
+    <text class="paragraph">2. 进行内容安全检测：你发送的文字消息会在发送前提交微信内容安全接口检测；未通过检测的内容不会被保存或广播。</text>
+    <text class="paragraph">3. 维护服务安全：限流、防止重复提交、排查故障、记录观战加入与退出等审计事件。</text>
+    <text class="paragraph">4. 我们不会将你的信息用于广告画像、公开匹配或排行榜奖励。</text>
+
+    <view class="section-title">三、信息的保存与保护</view>
+    <text class="paragraph">1. 数据保存在中国境内的云托管数据库与缓存服务中，传输过程使用加密连接。</text>
+    <text class="paragraph">2. 房间与消息在房间存续期间保存；房间关闭后，我们会在合理期限内清理或匿名化处理，法律法规另有规定的除外。</text>
+    <text class="paragraph">3. 我们通过访问控制、最小权限和日志脱敏等措施保护信息安全。</text>
+
+    <view class="section-title">四、信息的共享与披露</view>
+    <text class="paragraph">1. 房间内的公开信息（成员昵称、身份、席位、公开消息与观战人数）会对同一房间的成员和观战者可见；观战者不会看到任何玩家私有信息。</text>
+    <text class="paragraph">2. 实现登录与内容安全功能时，相关信息会由微信相应接口处理。除法律法规要求或你另行同意外，我们不会向无关第三方提供你的个人信息。</text>
+
+    <view class="section-title">五、你的权利</view>
+    <text class="paragraph">1. 你可以在房间内退出房间或退出观战，也可以在大厅切换或退出当前登录。</text>
+    <text class="paragraph">2. 如需查询、更正、删除个人信息或注销账号，可通过体验版运营者公布的联系方式提出，我们会在核实身份后依法处理。</text>
+
+    <view class="section-title">六、未成年人保护</view>
+    <text class="paragraph">未成年人应在监护人的指导下使用本产品。本体验版不提供任何资金相关功能，也不提供公开匹配或奖励机制。</text>
+
+    <view class="section-title">七、协议更新与联系我们</view>
+    <text class="paragraph">本协议更新后会在本页面发布并标注更新日期。如对本协议有疑问，可通过运营者公布的联系方式与我们联系。</text>
+  </view>
+
+  <compliance-footer />
+</view>

@@ -1,0 +1,68 @@
+<view class="page create-page">
+  <view class="page-head">
+    <text class="head-kicker">{{brand.edition}} · 熟人房间</text>
+    <text class="head-title">创建房间</text>
+    <text class="head-desc">设置玩家席位与观战人数，创建后生成唯一 6 位房间号。</text>
+  </view>
+
+  <view class="card">
+    <view class="section-title">玩家席位</view>
+    <text class="field-hint">包含房主在内，最多 4 人；观战者不占席位。</text>
+    <view class="seat-options">
+      <view
+        wx:for="{{seatOptions}}"
+        wx:key="*this"
+        class="seat-option {{maxPlayers === item ? 'active' : ''}}"
+        data-seats="{{item}}"
+        bindtap="onSelectSeats"
+      >
+        <text class="seat-num">{{item}}</text>
+        <text class="seat-label">人</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="section-title">观战设置</view>
+    <view class="setting-row">
+      <view class="setting-text">
+        <text class="setting-label">允许观战</text>
+        <text class="field-hint">观战者只能查看公开信息，不能发言或参与操作。</text>
+      </view>
+      <switch checked="{{allowSpectators}}" color="#245c54" bindchange="onAllowChange" />
+    </view>
+
+    <view class="divider"></view>
+
+    <view class="setting-row">
+      <view class="setting-text">
+        <text class="setting-label">观战人数上限</text>
+        <text class="field-hint">默认 8 人，可设置 1–32 人。</text>
+      </view>
+      <view class="stepper {{allowSpectators ? '' : 'muted-control'}}">
+        <view
+          class="step-btn {{!allowSpectators || spectatorLimit <= 1 ? 'disabled' : ''}}"
+          bindtap="onLimitMinus"
+        >−</view>
+        <text class="step-value">{{spectatorLimit}}</text>
+        <view
+          class="step-btn {{!allowSpectators || spectatorLimit >= 32 ? 'disabled' : ''}}"
+          bindtap="onLimitPlus"
+        >＋</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="summary-card">
+    <text class="summary-line">房间号：创建后自动生成</text>
+    <text class="summary-line">房间状态：等待玩家加入</text>
+    <text class="summary-line">当前版本：开放房间、文字消息与观战</text>
+  </view>
+
+  <button class="btn btn-accent submit-btn" bindtap="onSubmit" disabled="{{submitting}}">
+    {{submitting ? '正在创建…' : '创建并进入房间'}}
+  </button>
+  <button class="btn btn-ghost back-btn" bindtap="onBack">返回大厅</button>
+
+  <compliance-footer />
+</view>

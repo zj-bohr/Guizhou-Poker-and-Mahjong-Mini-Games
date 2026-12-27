@@ -1,0 +1,19 @@
+<view class="room-header">
+  <view class="top-row">
+    <view class="code-block">
+      <text class="label">房间号</text>
+      <view class="code-row">
+        <text class="code">{{codeText}}</text>
+        <view class="copy-btn" bindtap="copyCode">复制</view>
+      </view>
+    </view>
+    <view class="pills">
+      <text class="pill status-pill">{{statusText}}</text>
+      <text class="pill role-pill">{{roleText}}</text>
+    </view>
+  </view>
+  <view class="ws-row">
+    <view class="ws-dot {{wsTone}}"></view>
+    <text class="ws-text">{{wsText}}</text>
+  </view>
+</view>

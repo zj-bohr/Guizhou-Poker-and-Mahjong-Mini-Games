@@ -1,0 +1,19 @@
+{
+  "pages": [
+    "pages/lobby/lobby",
+    "pages/create-room/create-room",
+    "pages/room/room",
+    "pages/spectate/spectate",
+    "pages/privacy/privacy"
+  ],
+  "window": {
+    "navigationBarTitleText": "偏刀水家庭娱乐",
+    "navigationBarBackgroundColor": "#245C54",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#F6F0E6",
+    "backgroundTextStyle": "dark"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

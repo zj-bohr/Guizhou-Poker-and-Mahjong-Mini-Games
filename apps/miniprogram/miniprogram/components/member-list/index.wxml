@@ -1,0 +1,26 @@
+<view class="member-panel">
+  <view class="panel-head">
+    <text class="panel-title">玩家席位</text>
+    <text class="panel-count">{{members.length}}/{{maxPlayers}}</text>
+  </view>
+
+  <view wx:if="{{members.length === 0}}" class="empty">还没有玩家入座</view>
+
+  <view class="member-row" wx:for="{{members}}" wx:key="userId">
+    <view class="seat-badge">{{item.seatNo}}</view>
+    <view class="member-main">
+      <view class="name-row">
+        <text class="nickname">{{item.nickname}}</text>
+        <text wx:if="{{item.userId === viewerId}}" class="self-tag">我</text>
+      </view>
+      <text class="seat-text">{{item.seatNo}} 号位</text>
+    </view>
+    <text class="pill {{item.role === 'OWNER' ? 'pill-owner' : 'pill-player'}}">
+      {{item.role === 'OWNER' ? '房主' : '玩家'}}
+    </text>
+  </view>
+
+  <view wx:if="{{members.length < maxPlayers}}" class="empty-seat">
+    还有 {{maxPlayers - members.length}} 个空位，等待熟人加入
+  </view>
+</view>

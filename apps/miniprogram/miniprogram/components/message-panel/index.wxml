@@ -1,0 +1,56 @@
+<view class="message-panel">
+  <view class="panel-head">
+    <text class="panel-title">房间消息</text>
+    <view
+      wx:if="{{hasMore}}"
+      class="load-more {{loadingMore ? 'disabled' : ''}}"
+      bindtap="onLoadMore"
+    >{{loadingMore ? '加载中…' : '查看更早消息'}}</view>
+  </view>
+
+  <scroll-view
+    class="message-scroll"
+    scroll-y
+    scroll-into-view="{{scrollIntoView}}"
+    scroll-with-animation
+  >
+    <view wx:if="{{displayMessages.length === 0}}" class="empty">还没有消息，打个招呼吧</view>
+
+    <block wx:for="{{displayMessages}}" wx:key="id">
+      <view wx:if="{{item.kind === 'SYSTEM'}}" id="msg-{{item.id}}" class="system-line">
+        <text class="system-text">{{item.content}}</text>
+      </view>
+      <view wx:else id="msg-{{item.id}}" class="message-row {{item.isSelf ? 'self' : ''}}">
+        <view wx:if="{{!item.isSelf}}" class="avatar">{{item.avatarChar}}</view>
+        <view class="bubble-col">
+          <view class="meta">
+            <text class="sender">{{item.senderName}}</text>
+            <text class="time">{{item.timeText}}</text>
+          </view>
+          <view class="bubble">
+            <text class="bubble-text" user-select="{{true}}">{{item.content}}</text>
+          </view>
+        </view>
+        <view wx:if="{{item.isSelf}}" class="avatar self-avatar">{{item.avatarChar}}</view>
+      </view>
+    </block>
+  </scroll-view>
+
+  <view wx:if="{{canSend}}" class="composer">
+    <textarea
+      class="composer-input"
+      value="{{draft}}"
+      maxlength="200"
+      auto-height
+      placeholder="说点什么…"
+      placeholder-class="composer-placeholder"
+      bindinput="onInput"
+      disabled="{{sending}}"
+    />
+    <button class="send-btn" bindtap="onSend" disabled="{{sending}}">发送</button>
+  </view>
+  <view wx:else class="readonly-banner">
+    <view class="readonly-dot"></view>
+    <text>{{readonlyHint}}</text>
+  </view>
+</view>

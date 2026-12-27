@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "偏刀水家庭娱乐",
+  "usingComponents": {
+    "compliance-footer": "/components/compliance-footer/index"
+  }
+}

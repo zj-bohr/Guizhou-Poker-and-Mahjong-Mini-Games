@@ -1,0 +1,152 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum RoomStatus {
+  WAITING
+  PLAYING
+  SETTLED
+  CLOSED
+}
+
+enum MemberRole {
+  OWNER
+  PLAYER
+  SPECTATOR
+}
+
+enum MessageKind {
+  TEXT
+  SYSTEM
+}
+
+enum EventAudience {
+  ALL
+  PLAYERS
+  USER
+}
+
+enum SpectatorAuditAction {
+  JOINED
+  LEFT
+  REMOVED
+  REJECTED
+  CAP_REACHED
+}
+
+model User {
+  id           String    @id @default(uuid()) @db.Char(36)
+  openid       String    @unique @db.VarChar(128)
+  nickname     String    @db.VarChar(64)
+  avatarUrl    String?   @map("avatar_url") @db.VarChar(512)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.DateTime(3)
+
+  ownedRooms      Room[]         @relation("RoomOwner")
+  memberships     RoomMember[]
+  messages        Message[]
+  spectatorAudits RoomSpectator[]
+
+  @@map("users")
+}
+
+model Room {
+  id             String     @id @default(uuid()) @db.Char(36)
+  code           String     @db.Char(6)
+  activeCode     String?    @unique @map("active_code") @db.Char(6)
+  ownerId        String     @map("owner_id") @db.Char(36)
+  status         RoomStatus @default(WAITING)
+  maxPlayers     Int        @default(4) @map("max_players")
+  allowSpectators Boolean   @default(true) @map("allow_spectators")
+  spectatorLimit Int        @default(8) @map("spectator_limit")
+  eventSeq       Int        @default(0) @map("event_seq")
+  lastActivityAt DateTime   @default(now()) @map("last_activity_at") @db.DateTime(3)
+  closedAt       DateTime?  @map("closed_at") @db.DateTime(3)
+  createdAt      DateTime   @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt      DateTime   @updatedAt @map("updated_at") @db.DateTime(3)
+
+  owner      User            @relation("RoomOwner", fields: [ownerId], references: [id])
+  members    RoomMember[]
+  events     RoomEvent[]
+  messages   Message[]
+  spectators RoomSpectator[]
+
+  @@index([status, lastActivityAt])
+  @@map("rooms")
+}
+
+model RoomMember {
+  roomId   String     @map("room_id") @db.Char(36)
+  userId   String     @map("user_id") @db.Char(36)
+  role     MemberRole
+  seatNo   Int?       @map("seat_no")
+  isReady  Boolean    @default(false) @map("is_ready")
+  joinedAt DateTime   @default(now()) @map("joined_at") @db.DateTime(3)
+  leftAt   DateTime?  @map("left_at") @db.DateTime(3)
+
+  room Room @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([roomId, userId])
+  @@unique([roomId, seatNo])
+  @@index([userId])
+  @@map("room_members")
+}
+
+// 观战审计流水。有效观战成员以 room_members.role = SPECTATOR 且 left_at IS NULL 为准。
+model RoomSpectator {
+  id        String               @id @default(uuid()) @db.Char(36)
+  roomId    String               @map("room_id") @db.Char(36)
+  userId    String               @map("user_id") @db.Char(36)
+  action    SpectatorAuditAction
+  reason    String?              @db.VarChar(64)
+  createdAt DateTime             @default(now()) @map("created_at") @db.DateTime(3)
+
+  room Room @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([roomId, createdAt])
+  @@index([userId])
+  @@map("room_spectators")
+}
+
+model RoomEvent {
+  id        String        @id @default(uuid()) @db.Char(36)
+  roomId    String        @map("room_id") @db.Char(36)
+  seq       Int
+  type      String        @db.VarChar(64)
+  audience  EventAudience
+  userId    String?       @map("user_id") @db.Char(36)
+  data      Json
+  createdAt DateTime      @default(now()) @map("created_at") @db.DateTime(3)
+
+  room Room @relation(fields: [roomId], references: [id], onDelete: Cascade)
+
+  @@unique([roomId, seq])
+  @@index([roomId, audience, seq])
+  @@map("room_events")
+}
+
+model Message {
+  id          String      @id @default(uuid()) @db.Char(36)
+  roomId      String      @map("room_id") @db.Char(36)
+  seq         Int
+  kind        MessageKind
+  senderId    String?     @map("sender_id") @db.Char(36)
+  content     String      @db.Text
+  clientMsgId String?     @map("client_msg_id") @db.VarChar(64)
+  createdAt   DateTime    @default(now()) @map("created_at") @db.DateTime(3)
+
+  room   Room  @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  sender User? @relation(fields: [senderId], references: [id], onDelete: SetNull)
+
+  @@unique([roomId, seq])
+  @@unique([roomId, senderId, clientMsgId])
+  @@index([roomId, seq])
+  @@map("messages")
+}

@@ -1,0 +1,152 @@
+.page-head {
+  padding: 12rpx 8rpx 28rpx;
+}
+
+.head-kicker {
+  display: block;
+  font-size: 24rpx;
+  color: #8a7a63;
+  letter-spacing: 2rpx;
+}
+
+.head-title {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 46rpx;
+  font-weight: 700;
+  color: #245c54;
+}
+
+.head-desc {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 26rpx;
+  color: #6f6a60;
+  line-height: 1.6;
+}
+
+.field-hint {
+  display: block;
+  font-size: 22rpx;
+  color: #8d8579;
+  line-height: 1.6;
+}
+
+.seat-options {
+  display: flex;
+  gap: 18rpx;
+  margin-top: 22rpx;
+}
+
+.seat-option {
+  flex: 1;
+  height: 128rpx;
+  border-radius: 20rpx;
+  background: #f8f4ec;
+  border: 3rpx solid #eee5d7;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  padding-top: 30rpx;
+  box-sizing: border-box;
+  color: #6f6a60;
+}
+
+.seat-option.active {
+  background: #e7f1ee;
+  border-color: #245c54;
+  color: #245c54;
+}
+
+.seat-num {
+  font-size: 46rpx;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.seat-label {
+  font-size: 24rpx;
+  margin-left: 6rpx;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.setting-text {
+  flex: 1;
+  min-width: 0;
+  padding-right: 20rpx;
+}
+
+.setting-label {
+  display: block;
+  font-size: 28rpx;
+  color: #2b2a27;
+  margin-bottom: 6rpx;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  background: #f8f4ec;
+  border-radius: 14rpx;
+  padding: 6rpx;
+  flex-shrink: 0;
+}
+
+.stepper.muted-control {
+  opacity: 0.45;
+}
+
+.step-btn {
+  width: 60rpx;
+  height: 60rpx;
+  border-radius: 10rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 38rpx;
+  color: #245c54;
+  background: #ffffff;
+  line-height: 1;
+}
+
+.step-btn.disabled {
+  opacity: 0.35;
+}
+
+.step-value {
+  min-width: 80rpx;
+  text-align: center;
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #2b2a27;
+  font-variant-numeric: tabular-nums;
+}
+
+.summary-card {
+  background: #fbf1df;
+  border-radius: 20rpx;
+  padding: 22rpx 26rpx;
+  margin-bottom: 26rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.summary-line {
+  font-size: 24rpx;
+  color: #7a5320;
+  line-height: 1.5;
+}
+
+.submit-btn {
+  margin-bottom: 16rpx;
+}
+
+.back-btn {
+  margin-bottom: 12rpx;
+}

@@ -1,0 +1,23 @@
+{
+  "name": "piandaoshui-family-entertainment",
+  "version": "0.1.0",
+  "private": true,
+  "description": "偏刀水家庭娱乐（体验版）— 熟人房间娱乐微信小程序",
+  "workspaces": [
+    "apps/server",
+    "apps/miniprogram"
+  ],
+  "scripts": {
+    "dev:server": "npm run dev -w apps/server",
+    "build:server": "npm run build -w apps/server",
+    "typecheck": "npm run typecheck -w apps/server && npm run typecheck -w apps/miniprogram",
+    "lint": "npm run lint -w apps/server && npm run lint -w apps/miniprogram",
+    "test": "npm run test -w apps/server && npm run test -w apps/miniprogram",
+    "test:integration": "npm run test:integration -w apps/server",
+    "db:migrate": "npm run db:migrate -w apps/server",
+    "db:migrate:deploy": "npm run db:migrate:deploy -w apps/server"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

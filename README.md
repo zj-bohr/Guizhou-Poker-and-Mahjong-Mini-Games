@@ -1,0 +1,252 @@
+# 偏刀水家庭娱乐（体验版）
+
+熟人房间娱乐微信小程序。当前交付 **P0 基础闭环**：登录、创建/加入房间、6 位房间号、分享卡片、成员实时列表、文字与系统消息、内容安全、只读观战、WebSocket 实时广播与断线补发、观战审计与合规页面。
+
+> 合规提示：偏刀水家庭娱乐（体验版）· 仅供熟人娱乐 · 禁止赌博
+>
+> 本体验版不接入任何资金相关功能，不做公开匹配大厅、排行榜奖励或真钱交易；不发布正式版。
+
+## 仓库结构
+
+```text
+.
+├─ apps/
+│  ├─ server/                 Node 20 + Fastify 5 + Prisma + MySQL 8 + Redis 7
+│  │  ├─ prisma/              schema 与迁移
+│  │  ├─ src/                 领域、模块、实时层、基础设施
+│  │  ├─ test/                单元测试与集成测试
+│  │  ├─ Dockerfile
+│  │  └─ .env.example
+│  └─ miniprogram/            原生微信小程序 + TypeScript
+│     ├─ project.config.json
+│     └─ miniprogram/         页面、组件、服务、状态 reducer
+├─ docs/                      架构、数据模型、API/WS、状态机、投影与权限、里程碑
+├─ deploy/mysql-init/         本地测试库初始化 SQL
+├─ docker-compose.yml         MySQL、Redis、后端应用
+└─ package.json               npm workspaces
+```
+
+文档入口：
+
+- [架构说明](docs/architecture.md)
+- [数据模型](docs/data-model.md)
+- [API 与 WebSocket 协议](docs/api-and-ws.md)
+- [状态机](docs/state-machines.md)
+- [权限与视图投影](docs/projections-and-permissions.md)
+- [里程碑与验收对照](docs/roadmap.md)
+
+## 环境要求
+
+- Node.js 20+、npm 10+
+- Docker 与 Docker Compose（本地 MySQL/Redis；也可使用已有实例）
+- 微信开发者工具（调试小程序端）
+- 生产/体验版需要：已注册的小程序 AppID/Secret、微信云托管环境、MySQL 8、Redis 7
+
+## 本地运行
+
+### 1. 安装依赖
+
+```bash
+npm install
+```
+
+### 2. 启动本地 MySQL 与 Redis
+
+```bash
+docker compose up -d mysql redis
+```
+
+- MySQL：`127.0.0.1:3306`，账号 `pds / pds`，数据库 `pds` 与 `pds_test`（由 `deploy/mysql-init` 初始化）。
+- Redis：`127.0.0.1:6379`，本地无密码；测试使用逻辑库 15。
+
+### 3. 配置并启动后端
+
+```bash
+cp apps/server/.env.example apps/server/.env
+# Windows PowerShell: Copy-Item apps/server/.env.example apps/server/.env
+```
+
+按需修改 `apps/server/.env`（本地默认 `AUTH_DEV_LOGIN=true`、`MODERATION_MODE=stub`）。然后：
+
+```bash
+npm run db:migrate:deploy -w apps/server
+npm run dev:server
+```
+
+检查：
+
+```bash
+curl http://127.0.0.1:3000/healthz
+curl http://127.0.0.1:3000/readyz
+```
+
+`/healthz` 应返回应用名“偏刀水家庭娱乐”；`/readyz` 的 `database` 与 `redis` 均应为 `true`。
+
+也可以直接构建并运行完整后端容器：
+
+```bash
+docker compose up --build
+```
+
+Compose 的 `app` 服务会先执行 `prisma migrate deploy` 再启动 `dist/main.js`；其环境为本地开发模式（开发登录 + stub 审核），不要用于生产。
+
+### 4. 运行小程序端
+
+1. 用微信开发者工具导入目录 `apps/miniprogram`（不是仓库根目录）。
+2. `project.config.json` 默认 `appid` 为 `touristappid`；真实微信登录与体验版需替换为你的小程序 AppID。
+3. 本地开发保持 `project.config.json` 的 `urlCheck: false`（或不校验合法域名），后端地址见 `apps/miniprogram/miniprogram/config/env.ts`：
+   - `develop`：`http://127.0.0.1:3000` 与 `ws://127.0.0.1:3000/ws`，启用开发登录；
+   - `trial` / `release`：使用 `env.ts` 中的 `CLOUD_RUN_ORIGIN`（当前已填现有云托管服务域名 `https://express-0yfe-373704-5-1582304032.sh.run.tcloudbase.com`），不显示开发登录。
+4. 编译后在登录卡片输入测试账号（如 `alice`）并点击“开发登录”；在另一个开发者工具实例/多账号调试中用 `bob` 登录即可模拟多人。
+5. 体验版/真机需要 HTTPS/WSS 合法域名与部署后的后端，详见下文。
+
+本地开发登录规则：`devUserKey` 仅允许字母、数字、下划线、短横线；同一 key 始终对应同一用户，便于重复测试。生产环境启动校验会拒绝 `AUTH_DEV_LOGIN=true`。
+
+## 测试与质量检查
+
+```bash
+# 服务端单元测试（45 个）
+npm run test -w apps/server
+
+# 服务端集成测试（19 个，需要本地 MySQL + Redis）
+npm run test:integration -w apps/server
+
+# 小程序测试（17 个）
+npm run test -w apps/miniprogram
+
+# 类型检查与 ESLint
+npm run typecheck
+npm run lint
+```
+
+集成测试说明：
+
+- 默认连接 `mysql://pds:pds@127.0.0.1:3306/pds_test` 与 `redis://127.0.0.1:6379/15`，不触碰开发库。
+- 可通过 `TEST_DATABASE_URL`、`TEST_REDIS_URL` 覆盖；脚本会先执行 `prisma migrate deploy`。
+- 覆盖范围：房间生命周期、房间号冲突重试与复用、并发占座/观战上限、观战只读与审计、设置修改、消息审核/幂等/限流/分页、审核期间离开、WebSocket 认证/角色校验/快照/补发/心跳、观战频道隔离、访问撤销、房间解散，以及两个后端实例经 Redis Pub/Sub 的跨进程广播与踢出。
+
+小程序测试覆盖：房间状态 reducer（事件应用、跳号同步、快照过滤、消息合并）、重连退避、时间格式化、品牌文案、页面标题与合规组件引用、UI 禁用词扫描、开发/体验环境开关。
+
+## 环境变量
+
+完整列表见 [`apps/server/.env.example`](apps/server/.env.example)。关键项：
+
+| 变量 | 默认值 | 说明 |
+| --- | --- | --- |
+| `APP_NAME` | `偏刀水家庭娱乐` | 健康检查与日志中的服务名 |
+| `NODE_ENV` | `development` | 生产环境会强制安全校验 |
+| `PORT` / `HOST` | `3000` / `0.0.0.0` | 监听地址；云托管要求其他端口时改 `PORT` |
+| `RUN_MIGRATIONS_ON_START` | `false` | 容器启动时是否先执行 `prisma migrate deploy`（建议单实例） |
+| `DATABASE_URL` | 本地 `pds` | 生产必须显式配置 |
+| `REDIS_URL` | 本地 `0` 号库 | 生产必须显式配置；集成测试用 15 号库 |
+| `REDIS_PREFIX` | `pds` | Redis 键与频道前缀 |
+| `JWT_SECRET` | 本地开发值 | 至少 32 字符；生产禁止示例/默认值 |
+| `JWT_TTL_SECONDS` | `7200` | JWT 有效期 |
+| `AUTH_DEV_LOGIN` | `false` | 仅非生产可开启；开启后注册 `/auth/dev-login` |
+| `WX_APPID` / `WX_SECRET` | 空 | 生产必填；用于登录与内容安全 |
+| `MODERATION_MODE` | `stub` | 生产必须为 `wechat`；`stub` 仅本地/测试 |
+| `WX_SECCHECK_SCENE` | `2` | `msgSecCheck` 场景值，可按微信要求调整 |
+| `ROOM_IDLE_TTL_MINUTES` | `1440` | WAITING 房间空闲关闭时限 |
+| `SPECTATOR_DEFAULT_LIMIT` / `SPECTATOR_MAX_LIMIT` | `8` / `32` | 观战默认与最大上限 |
+| `MESSAGE_MAX_LENGTH` | `200` | 文字消息最大码点数 |
+| `WS_AUTH_TIMEOUT_MS` | `5000` | WebSocket 首帧认证超时 |
+| `WS_HEARTBEAT_INTERVAL_MS` / `WS_HEARTBEAT_TIMEOUT_MS` | `20000` / `60000` | 心跳与超时 |
+| `WS_SYNC_MAX_EVENTS` | `200` | 单次补发上限，超出改发快照 |
+
+生产环境启动校验（`NODE_ENV=production`）会拒绝：`AUTH_DEV_LOGIN=true`、`MODERATION_MODE=stub`、缺少 `WX_APPID`/`WX_SECRET`、未显式配置 `DATABASE_URL`/`REDIS_URL`、示例 JWT 密钥。
+
+## 部署到微信云托管
+
+本项目按“云托管容器 + 托管/自建 MySQL + Redis”设计，不是微信云开发（不使用云函数/云数据库）。P0 不使用 COS；P1 语音将使用 COS 私有读。
+
+### 1. 准备基础设施
+
+1. 创建 MySQL 8 实例与数据库（如 `pds`），记录内网连接串。
+2. 创建 Redis 7 实例（与云托管服务同 VPC / 内网互通），记录连接串；确保 Redis 不暴露公网。
+3. 创建微信云托管环境与服务，服务端口 `3000`，健康检查路径 `/healthz`。
+
+### 2. 构建与部署容器
+
+- 使用仓库根目录作为构建上下文；Dockerfile 位于仓库根目录 `Dockerfile`，云托管源码部署会自动识别。若控制台允许指定 Dockerfile 路径，保持构建上下文为仓库根目录。
+- 镜像多阶段构建：构建阶段生成 Prisma Client 与 `dist/`，运行阶段只带生产依赖并以 `node` 用户运行。
+- 部署前用生产环境变量执行一次数据库迁移（不要在每个副本启动时并发执行）：
+
+```bash
+npm run db:migrate:deploy -w apps/server
+```
+
+- 如果云托管不方便单独执行迁移命令，可设置环境变量 `RUN_MIGRATIONS_ON_START=true`（容器启动命令会先执行 `prisma migrate deploy` 再启动服务）；此时建议将实例数设为 1，迁移成功后再按需扩容。
+
+### 3. 生产环境变量
+
+至少配置：
+
+```text
+NODE_ENV=production
+APP_NAME=偏刀水家庭娱乐
+APP_VERSION=0.1.0
+PORT=3000
+DATABASE_URL=mysql://<user>:<password>@<mysql-host>:3306/pds
+REDIS_URL=redis://:<password>@<redis-host>:6379/0
+REDIS_PREFIX=pds
+JWT_SECRET=<至少 32 字符的随机密钥>
+AUTH_DEV_LOGIN=false
+WX_APPID=<小程序 AppID>
+WX_SECRET=<小程序 AppSecret>
+WX_API_BASE=https://api.weixin.qq.com
+MODERATION_MODE=wechat
+WX_SECCHECK_SCENE=2
+```
+
+其余房间/消息/WS 参数按需调整。不要把 `.env` 或密钥打进镜像或提交到仓库。
+
+### 4. WebSocket 长连接确认
+
+- 在云托管服务配置中确认目标环境支持 WebSocket 长连接，并查看平台空闲超时。
+- 将 `WS_HEARTBEAT_INTERVAL_MS` 设为明显小于平台空闲超时，`WS_HEARTBEAT_TIMEOUT_MS` 至少为心跳间隔的 2–3 倍。
+- 多实例部署时，事件经 Redis Pub/Sub 分发；若平台不支持长连接或会中断连接，需重新评估实时方案，不能假设轮询可替代。
+
+### 5. 小程序端配置与发布体验版
+
+1. 若更换云托管服务、绑定自定义域名或重新创建环境，修改 `apps/miniprogram/miniprogram/config/env.ts` 中的 `CLOUD_RUN_ORIGIN`（当前已填 `https://express-0yfe-373704-5-1582304032.sh.run.tcloudbase.com`）。
+2. 在小程序管理后台配置：
+   - request 合法域名：`https://<云托管域名>`；
+   - socket 合法域名：`wss://<云托管域名>`；
+   - 隐私保护指引：登录、昵称/头像（后续）、录音（P1）等接口。
+3. 用真实 AppID 替换 `project.config.json` 的 `touristappid`，在开发者工具中上传代码并设为体验版。
+4. 体验版 `envVersion=trial` 不显示开发登录，只走 `wx.login`。
+5. 不要把体验版提交为正式版发布（当前范围仅为体验版）。
+
+### 6. 内容安全与隐私
+
+- 生产文字消息走 `msgSecCheck` v2：`access_token` 缓存在 Redis，`risky` / `review` / `87014` 均拒绝，接口异常返回 503 且不落库不广播。请确认云托管出网访问 `api.weixin.qq.com` 正常，并按微信要求处理 IP 白名单或凭据权限。
+- 隐私协议页位于 `pages/privacy/privacy`；其中“运营者联系方式”目前为通用表述，提交隐私保护指引前请补充真实联系渠道，并核对实际收集的信息与协议一致。
+- 关键页面均显示“偏刀水家庭娱乐（体验版）· 仅供熟人娱乐 · 禁止赌博”；小程序端测试会扫描 UI 文件中的资金/下注类禁用词。
+
+### 7. 上线前冒烟清单
+
+- [ ] `/healthz` 返回应用名；`/readyz` 两项检查为 true。
+- [ ] 真实微信账号 `wx.login` 成功，`/me` 正常。
+- [ ] 两个账号创建/分享/加入房间，成员实时更新。
+- [ ] 发送正常文字消息与命中内容安全规则的消息（拒绝且无广播）。
+- [ ] 以 `mode=spectate` 分享进入观战，只读、不占席位、人数上限与关闭观战踢出生效。
+- [ ] 断网重连后消息与状态恢复；房主解散后所有连接退出。
+- [ ] 云托管实例重启/多实例下 WebSocket 重连正常。
+- [ ] 小程序隐私保护指引、合法域名与体验版配置核对完成。
+
+## 合规与安全说明
+
+- 所有页面与分享卡片统一使用“偏刀水家庭娱乐”“偏刀水家庭娱乐 · 熟人房间娱乐”与合规提示；`app.json` 标题与页面标题由测试校验。
+- 不提供任何资金相关功能、公开匹配、排行榜奖励或真钱交易；不生成绕过内容安全的代码。
+- 服务端权威判定：房间号、席位、观战上限、消息审核与广播全部在服务端完成；观战者所有写操作返回 403/409。
+- 观战者永远不接收 `PLAYERS` / `USER` 事件；游戏视图投影（P2 起）必须白名单构造，不泄露手牌与操作候选。
+- JWT、openid 不写入日志；Pino 对 `authorization`、`token`、`openid` 等字段脱敏；消息正文不写日志。
+- Redis 限流器在 Redis 不可用时失败关闭；内容安全服务不可用时失败关闭。
+
+## 当前限制与下一步
+
+- P0 不包含：玩法投票、语音消息、准备/开始按钮、房主转让、任何麻将/棋牌引擎与对局页面。
+- 规则引擎（P2–P4）需要用户提供《贵州麻将与六种棋牌玩法规则》**全文**；当前仅有摘要，不会据摘要臆造细节。
+- 房主暂不支持转让，只能解散房间；玩家仅能在 WAITING 状态离开。
+- 首次部署前请在有 Docker 守护进程的环境执行 `docker compose up --build`，验证镜像构建与数据库迁移。
+- 下一步见 [docs/roadmap.md](docs/roadmap.md)：P1 投票/语音/观战完善 → P2 贵阳捉鸡麻将 → P3 贵州麻将变体 → P4 六种棋牌 → P5 体验版加固。

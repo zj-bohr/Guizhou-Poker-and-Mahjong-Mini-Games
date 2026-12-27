@@ -1,0 +1,69 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: pds-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: pds
+      MYSQL_USER: pds
+      MYSQL_PASSWORD: pds
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./deploy/mysql-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-upds", "-ppds"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    container_name: pds-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "no"]
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: pds-app
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: development
+      PORT: 3000
+      HOST: 0.0.0.0
+      APP_NAME: 偏刀水家庭娱乐
+      APP_VERSION: 0.1.0
+      DATABASE_URL: mysql://pds:pds@mysql:3306/pds
+      REDIS_URL: redis://redis:6379/0
+      REDIS_PREFIX: pds
+      JWT_SECRET: local-compose-secret-change-me-0123456789
+      JWT_TTL_SECONDS: 7200
+      AUTH_DEV_LOGIN: "true"
+      MODERATION_MODE: stub
+      WX_APPID: ""
+      WX_SECRET: ""
+    ports:
+      - "3000:3000"
+    command: ["sh", "-c", "npm run db:migrate:deploy && node dist/main.js"]
+
+volumes:
+  mysql-data:

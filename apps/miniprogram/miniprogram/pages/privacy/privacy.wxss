@@ -1,0 +1,31 @@
+.privacy-head {
+  padding: 12rpx 8rpx 26rpx;
+}
+
+.privacy-title {
+  display: block;
+  font-size: 42rpx;
+  font-weight: 700;
+  color: #245c54;
+  line-height: 1.35;
+}
+
+.privacy-meta {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  color: #8a7a63;
+}
+
+.paragraph {
+  display: block;
+  font-size: 26rpx;
+  line-height: 1.8;
+  color: #4b473f;
+  margin-bottom: 16rpx;
+}
+
+.section-title {
+  margin-top: 28rpx;
+  margin-bottom: 12rpx;
+}

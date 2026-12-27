@@ -1,0 +1,98 @@
+.loading-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 80rpx 28rpx;
+}
+
+.loading-dot {
+  width: 18rpx;
+  height: 18rpx;
+  border-radius: 50%;
+  background: #245c54;
+  margin-right: 16rpx;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+.loading-text {
+  font-size: 28rpx;
+  color: #5c574f;
+}
+
+.spectate-banner {
+  background: #eef0f7;
+  border-radius: 20rpx;
+  padding: 22rpx 26rpx;
+  margin-bottom: 20rpx;
+}
+
+.spectate-title {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #3f4a6e;
+  margin-bottom: 6rpx;
+}
+
+.spectate-desc {
+  display: block;
+  font-size: 24rpx;
+  color: #55607f;
+  line-height: 1.6;
+}
+
+.reconnect-banner,
+.closed-banner {
+  margin-bottom: 20rpx;
+  padding: 16rpx 22rpx;
+  border-radius: 16rpx;
+  font-size: 24rpx;
+  line-height: 1.5;
+}
+
+.reconnect-banner {
+  background: #fbf1df;
+  color: #7a5320;
+}
+
+.closed-banner {
+  background: #f1efec;
+  color: #6f6a60;
+}
+
+.danger-zone {
+  margin: 8rpx 0 12rpx;
+}
+
+.error-card {
+  padding: 48rpx 32rpx;
+  text-align: center;
+}
+
+.error-title {
+  display: block;
+  font-size: 36rpx;
+  font-weight: 600;
+  color: #245c54;
+  margin-bottom: 14rpx;
+}
+
+.error-desc {
+  display: block;
+  font-size: 26rpx;
+  color: #6f6a60;
+  line-height: 1.6;
+  margin-bottom: 32rpx;
+}

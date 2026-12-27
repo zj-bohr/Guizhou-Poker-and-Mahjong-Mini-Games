@@ -1,0 +1,64 @@
+<view class="page room-page">
+  <view wx:if="{{loading}}" class="card loading-card">
+    <view class="loading-dot"></view>
+    <text class="loading-text">正在进入房间…</text>
+  </view>
+
+  <block wx:elif="{{room}}">
+    <room-header room="{{room}}" wsStatus="{{wsStatus}}" />
+
+    <view wx:if="{{wsBanner}}" class="reconnect-banner">{{wsBanner}}</view>
+    <view wx:if="{{closed}}" class="closed-banner">房间已解散</view>
+
+    <view class="card share-card">
+      <view class="section-title">邀请熟人</view>
+      <text class="share-hint">分享卡片会自动带上房间号；“邀请观战”会让好友以只读身份进入。</text>
+      <view class="share-actions">
+        <button class="btn btn-primary share-btn" open-type="share" data-mode="play">分享给好友</button>
+        <button class="btn btn-secondary share-btn" open-type="share" data-mode="spectate">邀请观战</button>
+      </view>
+    </view>
+
+    <member-list members="{{members}}" maxPlayers="{{room.maxPlayers}}" viewerId="{{viewerId}}" />
+
+    <spectator-panel
+      spectators="{{spectators}}"
+      count="{{spectatorCount}}"
+      limit="{{spectatorLimit}}"
+      allowed="{{allowSpectators}}"
+      isOwner="{{isOwner}}"
+      updating="{{updatingSettings}}"
+      bind:toggleallow="onToggleAllow"
+      bind:changelimit="onChangeLimit"
+    />
+
+    <message-panel
+      messages="{{messages}}"
+      viewerId="{{viewerId}}"
+      canSend="{{canSendText}}"
+      sending="{{sending}}"
+      hasMore="{{hasMore}}"
+      loadingMore="{{loadingMore}}"
+      clearToken="{{clearToken}}"
+      bind:send="onSend"
+      bind:loadmore="onLoadMore"
+    />
+
+    <view class="danger-zone">
+      <button wx:if="{{canCloseRoom}}" class="btn btn-danger" bindtap="onCloseRoom">解散房间</button>
+      <button wx:elif="{{canLeave}}" class="btn btn-danger" bindtap="onLeave">退出房间</button>
+      <text wx:if="{{isOwner}}" class="owner-hint">你是房主，不能直接退出；可解散房间。</text>
+    </view>
+
+    <compliance-footer />
+  </block>
+
+  <block wx:else>
+    <view class="card error-card">
+      <text class="error-title">无法进入房间</text>
+      <text class="error-desc">{{loadError || '房间暂不可用'}}</text>
+      <button class="btn btn-primary" bindtap="onBackLobby">返回大厅</button>
+    </view>
+    <compliance-footer />
+  </block>
+</view>

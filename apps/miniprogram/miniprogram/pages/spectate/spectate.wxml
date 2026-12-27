@@ -1,0 +1,53 @@
+<view class="page spectate-page">
+  <view wx:if="{{loading}}" class="card loading-card">
+    <view class="loading-dot"></view>
+    <text class="loading-text">正在进入观战…</text>
+  </view>
+
+  <block wx:elif="{{room}}">
+    <room-header room="{{room}}" wsStatus="{{wsStatus}}" />
+
+    <view class="spectate-banner">
+      <text class="spectate-title">观战模式 · 只读</text>
+      <text class="spectate-desc">你正在观战，不占玩家席位。仅可查看公开信息，不能发言、准备、操作或参与投票。</text>
+    </view>
+
+    <view wx:if="{{wsBanner}}" class="reconnect-banner">{{wsBanner}}</view>
+    <view wx:if="{{closed}}" class="closed-banner">房间已解散</view>
+
+    <member-list members="{{members}}" maxPlayers="{{room.maxPlayers}}" viewerId="{{viewerId}}" />
+
+    <spectator-panel
+      spectators="{{spectators}}"
+      count="{{spectatorCount}}"
+      limit="{{spectatorLimit}}"
+      allowed="{{allowSpectators}}"
+      isOwner="{{false}}"
+    />
+
+    <message-panel
+      messages="{{messages}}"
+      viewerId="{{viewerId}}"
+      canSend="{{false}}"
+      hasMore="{{hasMore}}"
+      loadingMore="{{loadingMore}}"
+      readonlyHint="{{readonlyHint}}"
+      bind:loadmore="onLoadMore"
+    />
+
+    <view class="danger-zone">
+      <button class="btn btn-danger" bindtap="onLeaveSpectate">退出观战</button>
+    </view>
+
+    <compliance-footer />
+  </block>
+
+  <block wx:else>
+    <view class="card error-card">
+      <text class="error-title">无法观战</text>
+      <text class="error-desc">{{loadError || '房间暂不可用'}}</text>
+      <button class="btn btn-primary" bindtap="onBackLobby">返回大厅</button>
+    </view>
+    <compliance-footer />
+  </block>
+</view>

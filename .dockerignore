@@ -1,0 +1,12 @@
+node_modules
+**/node_modules
+**/dist
+.tmp
+mysql-data
+.git
+coverage
+.vitest
+*.log
+apps/server/test
+apps/miniprogram/miniprogram
+apps/miniprogram/tests

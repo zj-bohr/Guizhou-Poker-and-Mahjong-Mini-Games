@@ -1,0 +1,24 @@
+{
+  "description": "偏刀水家庭娱乐（体验版）",
+  "packOptions": {
+    "ignore": []
+  },
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": true,
+    "useCompilerPlugins": ["typescript"],
+    "babelSetting": {
+      "ignore": [],
+      "disablePlugins": [],
+      "outputPath": ""
+    }
+  },
+  "compileType": "miniprogram",
+  "appid": "touristappid",
+  "projectname": "偏刀水家庭娱乐",
+  "miniprogramRoot": "miniprogram/",
+  "condition": {}
+}

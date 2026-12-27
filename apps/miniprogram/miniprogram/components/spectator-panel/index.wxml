@@ -1,0 +1,39 @@
+<view class="spectator-panel">
+  <view class="panel-head">
+    <view class="title-row">
+      <text class="panel-title">观战席</text>
+      <text class="panel-count">{{count}}/{{limit}}</text>
+    </view>
+    <text class="state-pill {{allowed ? 'open' : 'closed'}}">{{allowed ? '允许观战' : '暂未开放'}}</text>
+  </view>
+
+  <view wx:if="{{isOwner}}" class="owner-controls">
+    <view class="control-row">
+      <view class="control-text">
+        <text class="control-label">允许观战</text>
+        <text class="control-hint">关闭后现有观战者会离开</text>
+      </view>
+      <switch checked="{{allowed}}" disabled="{{updating}}" color="#245c54" bindchange="onSwitchChange" />
+    </view>
+    <view class="control-row">
+      <view class="control-text">
+        <text class="control-label">观战人数上限</text>
+        <text class="control-hint">观战者不占玩家席位</text>
+      </view>
+      <view class="stepper">
+        <view class="step-btn {{updating || limit <= 1 ? 'disabled' : ''}}" bindtap="onDecrease">−</view>
+        <text class="step-value">{{limit}}</text>
+        <view class="step-btn {{updating ? 'disabled' : ''}}" bindtap="onIncrease">＋</view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{!allowed}}" class="empty">房主暂未开放观战</view>
+  <view wx:elif="{{spectators.length === 0}}" class="empty">还没有观战者</view>
+  <view wx:else class="spectator-list">
+    <view class="spectator-chip" wx:for="{{spectators}}" wx:key="userId">
+      <text class="chip-dot"></text>
+      <text class="chip-name">{{item.nickname}}</text>
+    </view>
+  </view>
+</view>

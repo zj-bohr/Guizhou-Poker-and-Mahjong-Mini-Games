@@ -1,0 +1,22 @@
+{
+  "name": "@pds/miniprogram",
+  "version": "0.1.0",
+  "private": true,
+  "description": "偏刀水家庭娱乐（体验版）微信小程序端",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run -c vitest.config.ts",
+    "test:watch": "vitest -c vitest.config.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@types/node": "^20.19.43",
+    "eslint": "^9.39.5",
+    "globals": "^16.5.0",
+    "miniprogram-api-typings": "^5.3.2",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^3.2.4"
+  }
+}

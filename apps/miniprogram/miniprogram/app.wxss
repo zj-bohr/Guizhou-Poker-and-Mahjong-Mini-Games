@@ -1,0 +1,203 @@
+page {
+  background: #f6f0e6;
+  color: #2b2a27;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+  font-size: 28rpx;
+  line-height: 1.5;
+}
+
+.page {
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: 28rpx 28rpx 48rpx;
+}
+
+.card {
+  background: #ffffff;
+  border-radius: 24rpx;
+  padding: 28rpx;
+  margin-bottom: 24rpx;
+  box-shadow: 0 8rpx 28rpx rgba(36, 92, 84, 0.08);
+  box-sizing: border-box;
+}
+
+.section-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #245c54;
+  margin-bottom: 18rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.muted {
+  color: #7a746b;
+  font-size: 24rpx;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+}
+
+.row-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 88rpx;
+  padding: 0 28rpx;
+  border-radius: 18rpx;
+  font-size: 30rpx;
+  font-weight: 600;
+  line-height: 1.2;
+  margin: 0;
+  border: none;
+}
+
+.btn::after {
+  border: none;
+}
+
+.btn-primary {
+  background: #245c54;
+  color: #ffffff;
+}
+
+.btn-primary:active {
+  background: #1a4640;
+}
+
+.btn-accent {
+  background: #b5553f;
+  color: #ffffff;
+}
+
+.btn-accent:active {
+  background: #944232;
+}
+
+.btn-secondary {
+  background: #e7f1ee;
+  color: #245c54;
+}
+
+.btn-secondary:active {
+  background: #d7e7e2;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: #245c54;
+  border: 2rpx solid #c9dcd6;
+}
+
+.btn-danger {
+  background: #fbeae6;
+  color: #a33a2a;
+}
+
+.btn-small {
+  width: auto;
+  min-height: 64rpx;
+  padding: 0 24rpx;
+  font-size: 26rpx;
+  border-radius: 14rpx;
+}
+
+.btn[disabled] {
+  opacity: 0.55;
+}
+
+.field-label {
+  font-size: 26rpx;
+  color: #5c574f;
+  margin-bottom: 10rpx;
+}
+
+.input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 88rpx;
+  padding: 0 24rpx;
+  border-radius: 16rpx;
+  background: #f8f4ec;
+  border: 2rpx solid #e8dfd1;
+  font-size: 30rpx;
+  color: #2b2a27;
+}
+
+.input:focus {
+  border-color: #245c54;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4rpx 14rpx;
+  border-radius: 999rpx;
+  font-size: 22rpx;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.pill-owner {
+  background: #fbe9e4;
+  color: #9c3c2c;
+}
+
+.pill-player {
+  background: #e7f1ee;
+  color: #245c54;
+}
+
+.pill-spectator {
+  background: #eef0f7;
+  color: #4a5578;
+}
+
+.pill-status {
+  background: #fbf1df;
+  color: #7a5320;
+}
+
+.pill-closed {
+  background: #eeeeee;
+  color: #666666;
+}
+
+.empty {
+  padding: 28rpx 0;
+  text-align: center;
+  color: #9a9388;
+  font-size: 26rpx;
+}
+
+.divider {
+  height: 2rpx;
+  background: #f0e9dd;
+  margin: 20rpx 0;
+}
+
+.link {
+  color: #245c54;
+  font-size: 26rpx;
+  text-decoration: underline;
+}
+
+.hidden {
+  display: none;
+}

@@ -1,0 +1,82 @@
+<view class="page lobby-page">
+  <view class="hero">
+    <view class="hero-top">
+      <text class="hero-kicker">熟人房间 · 轻松娱乐</text>
+      <text class="hero-edition">{{brand.edition}}</text>
+    </view>
+    <text class="hero-title">{{brand.appName}}</text>
+    <text class="hero-desc">和老朋友、家人开一间房，实时聊天、互相观战。当前体验版开放房间与文字消息，玩法投票与对局将在后续版本开放。</text>
+    <view class="hero-chips">
+      <text class="hero-chip">房间号加入</text>
+      <text class="hero-chip">实时消息</text>
+      <text class="hero-chip">只读观战</text>
+    </view>
+  </view>
+
+  <view wx:if="{{!sessionUser}}" class="card login-card">
+    <view class="section-title">登录后创建或加入房间</view>
+    <block wx:if="{{devMode}}">
+      <text class="field-label">本地测试账号</text>
+      <input
+        class="input"
+        value="{{devKey}}"
+        placeholder="输入账号名，如 alice"
+        placeholder-class="input-placeholder"
+        maxlength="32"
+        bindinput="onDevKeyInput"
+      />
+      <text class="hint">仅开发环境可用。输入不同账号名可模拟多个用户，测试建房、加入与观战。</text>
+      <button class="btn btn-primary login-btn" bindtap="onDevLogin" disabled="{{loggingIn}}">
+        {{loggingIn ? '登录中…' : '开发登录'}}
+      </button>
+    </block>
+    <block wx:else>
+      <text class="hint">使用微信登录后即可创建房间、加入房间或观战。</text>
+      <button class="btn btn-primary login-btn" bindtap="onWechatLogin" disabled="{{loggingIn}}">
+        {{loggingIn ? '登录中…' : '微信登录'}}
+      </button>
+    </block>
+  </view>
+
+  <view wx:else class="card user-card">
+    <view class="user-avatar">{{avatarText}}</view>
+    <view class="user-main">
+      <text class="user-label">当前身份</text>
+      <text class="user-name">{{sessionUser.nickname}}</text>
+    </view>
+    <view wx:if="{{devMode}}" class="switch-link" bindtap="onSwitchAccount">切换测试账号</view>
+  </view>
+
+  <view class="card">
+    <view class="section-title">开一间房</view>
+    <text class="card-desc">生成唯一 6 位房间号，分享给微信群或好友。房主可设置玩家席位与观战人数。</text>
+    <button class="btn btn-accent action-btn" bindtap="onCreateRoom" disabled="{{busy}}">创建房间</button>
+  </view>
+
+  <view class="card">
+    <view class="section-title">加入熟人的房间</view>
+    <text class="field-label">6 位房间号</text>
+    <input
+      class="input code-input"
+      type="number"
+      value="{{roomCode}}"
+      placeholder="例如 123456"
+      placeholder-class="input-placeholder"
+      maxlength="6"
+      bindinput="onCodeInput"
+    />
+    <view class="join-actions">
+      <button class="btn btn-primary join-btn" bindtap="onJoinPlay" disabled="{{busy}}">加入房间</button>
+      <button class="btn btn-secondary join-btn" bindtap="onJoinSpectate" disabled="{{busy}}">只观战</button>
+    </view>
+    <text class="hint">也可以直接点开好友分享的卡片进入。观战不占玩家席位，只能查看公开信息。</text>
+  </view>
+
+  <view class="privacy-row">
+    <text class="link" bindtap="onPrivacy">隐私协议</text>
+    <text class="privacy-sep">·</text>
+    <text class="muted">体验版仅用于熟人娱乐</text>
+  </view>
+
+  <compliance-footer />
+</view>

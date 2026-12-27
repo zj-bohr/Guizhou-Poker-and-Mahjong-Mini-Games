@@ -1,0 +1,4 @@
+<view class="compliance-wrap">
+  <view class="compliance-line"></view>
+  <text class="compliance-text">{{text}}</text>
+</view>

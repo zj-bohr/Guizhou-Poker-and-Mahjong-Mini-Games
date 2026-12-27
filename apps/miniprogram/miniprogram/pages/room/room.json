@@ -1,0 +1,10 @@
+{
+  "navigationBarTitleText": "偏刀水家庭娱乐",
+  "usingComponents": {
+    "compliance-footer": "/components/compliance-footer/index",
+    "room-header": "/components/room-header/index",
+    "member-list": "/components/member-list/index",
+    "spectator-panel": "/components/spectator-panel/index",
+    "message-panel": "/components/message-panel/index"
+  }
+}
