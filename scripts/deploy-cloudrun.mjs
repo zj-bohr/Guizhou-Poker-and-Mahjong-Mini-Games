@@ -34,7 +34,7 @@ if (!existsSync(envFilePath)) {
 
 function parseEnvFile(text) {
   const result = {};
-  for (const rawLine of text.split(/\r?\n/)) {
+  for (const rawLine of text.replace(/^\uFEFF/, '').split(/\r?\n/)) {
     const line = rawLine.trim();
     if (!line || line.startsWith('#')) continue;
     const eq = line.indexOf('=');

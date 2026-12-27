@@ -93,12 +93,12 @@ Compose 的 `app` 服务会先执行 `prisma migrate deploy` 再启动 `dist/mai
 ### 4. 运行小程序端
 
 1. 用微信开发者工具导入目录 `apps/miniprogram`（不是仓库根目录）。
-2. `project.config.json` 已预置小程序 AppID `wxb38462320970223f`。
+2. `project.config.json` 已预置小程序 AppID `wxaf6d0f1709495df8`（小程序「祁煜对话」；云托管环境所属账号 AppID 为 `wxb38462320970223f`，两者不同）。
 3. 后端地址与传输方式见 `apps/miniprogram/miniprogram/config/env.ts`：
-   - 默认所有环境（含开发者工具模拟器、预览、体验版）都走微信云托管私有协议（`wx.cloud.callContainer` + `wx.cloud.connectContainer`，环境 `prod-d7gm6t0mx89e9edf4`，服务 `express-0yfe`），使用真实 `wx.login`，**无需配置服务器域名**；
+   - 默认所有环境（含开发者工具模拟器、预览、体验版）走公网域名 `https://express-0yfe-373704-5-1582304032.sh.run.tcloudbase.com` / `wss://.../ws` + 真实 `wx.login`，使用已在「开发管理 → 开发设置 → 服务器域名」配置好的合法域名；
    - 如需本机后端联调，把 `USE_LOCAL_BACKEND` 改为 `true`：恢复 `http://127.0.0.1:3000`、`ws://127.0.0.1:3000/ws` 与开发登录。
 4. 在开发者工具中用小程序管理员/开发者微信登录，编译后直接在模拟器测试（云端后端、真实微信登录）；也可点「预览」用手机扫码。多账号测试可把其他微信号加为体验成员后使用体验版。
-5. 体验版需在公众平台把基础库最低版本设为 `2.23.0` 或以上（`connectContainer` 需要 2.21.1+）；如把 `useCloudContainer` 改为 `false` 回退公网域名，则需配置 request/socket 合法域名。
+5. 云端后端环境变量 `WX_APPID` / `WX_SECRET` 必须使用小程序 `wxaf6d0f1709495df8` 的凭据（不是公众号凭据），否则 `wx.login` 与 `msgSecCheck` 会失败。
 
 本地开发登录规则：`devUserKey` 仅允许字母、数字、下划线、短横线；同一 key 始终对应同一用户，便于重复测试。生产环境启动校验会拒绝 `AUTH_DEV_LOGIN=true`。
 
@@ -238,10 +238,11 @@ WX_SECCHECK_SCENE=2
 
 ### 5. 小程序端配置与发布体验版
 
-1. 体验版/正式版默认启用 `useCloudContainer=true`，通过微信云托管私有协议调用本环境服务，**不需要配置服务器域名**；如更换环境或服务名，修改 `apps/miniprogram/miniprogram/config/env.ts` 中的 `CLOUD_ENV_ID` / `CLOUD_SERVICE_NAME`。
-2. 如果改为 `useCloudContainer=false` 回退公网域名，才需要在小程序后台配置 request/socket 合法域名（当前域名 `https://express-0yfe-373704-5-1582304032.sh.run.tcloudbase.com` 与 `wss://...`）。
-3. 在小程序后台「设置 → 功能设置 → 基础库最低版本设置」设为 `2.23.0` 或以上（`callContainer`/`connectContainer` 要求）；填写隐私保护指引（登录、昵称/头像（后续）、录音（P1）等）。
-4. `apps/miniprogram/project.config.json` 已预置 `wxb38462320970223f`；用小程序管理员微信登录开发者工具，上传代码并在公众平台设为体验版。
+1. 当前小程序 AppID `wxaf6d0f1709495df8` 与云托管环境所属账号（`wxb38462320970223f`）不同，因此使用公网域名模式：`env.ts` 中 `useCloudContainer=false`，并已在小程序后台「开发管理 → 开发设置 → 服务器域名」配置 request 合法域名 `https://express-0yfe-373704-5-1582304032.sh.run.tcloudbase.com` 与 socket 合法域名 `wss://express-0yfe-373704-5-1582304032.sh.run.tcloudbase.com`。
+2. 云端环境变量 `WX_APPID=wxaf6d0f1709495df8`、`WX_SECRET=<该小程序的 AppSecret>`；不要填成公众号的 AppID/Secret。
+3. 如后续把云托管环境迁移到小程序自己的账号下，才可把 `useCloudContainer` 改回 `true` 走私有协议（无需域名）。
+4. 在小程序后台「设置 → 功能设置 → 基础库最低版本设置」设为 `2.23.0` 或以上；填写隐私保护指引（登录、昵称/头像（后续）、录音（P1）等）。
+5. `apps/miniprogram/project.config.json` 已预置 `wxaf6d0f1709495df8`；用小程序管理员微信登录开发者工具，上传代码并在公众平台设为体验版。
 5. 体验版 `envVersion=trial` 不显示开发登录，只走 `wx.login`。
 6. 不要把体验版提交为正式版发布（当前范围仅为体验版）。
 

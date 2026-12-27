@@ -68,14 +68,14 @@ describe('brand and compliance', () => {
     expect(offenders).toEqual([]);
   });
 
-  it('uses the cloud container private protocol by default in all environments', async () => {
+  it('uses the public cloud run domain with real WeChat login by default', async () => {
     const { getEnvConfig } = await import('../miniprogram/config/env');
     const develop = getEnvConfig('develop');
     const trial = getEnvConfig('trial');
     const release = getEnvConfig('release');
     for (const config of [develop, trial, release]) {
       expect(config.devLogin).toBe(false);
-      expect(config.useCloudContainer).toBe(true);
+      expect(config.useCloudContainer).toBe(false);
       expect(config.cloudEnvId).toBe('prod-d7gm6t0mx89e9edf4');
       expect(config.cloudServiceName).toBe('express-0yfe');
     }

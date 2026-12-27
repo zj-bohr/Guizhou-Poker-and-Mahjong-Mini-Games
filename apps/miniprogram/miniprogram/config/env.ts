@@ -18,7 +18,9 @@ export const CLOUD_SERVICE_NAME = 'express-0yfe';
 // 公网访问域名，仅作为未启用云托管私有协议时的回退地址。
 const CLOUD_RUN_ORIGIN = 'https://express-0yfe-373704-5-1582304032.sh.run.tcloudbase.com';
 
-// 默认所有环境（包括开发者工具模拟器/预览）都走云托管私有协议，便于直接用真实微信登录联调。
+// 默认所有环境（含开发者工具模拟器、预览、体验版）走公网域名 + 真实 wx.login。
+// 云托管环境归属账号与小程序 AppID 不同（小程序 wxaf6d0f1709495df8），无法直接使用 callContainer，
+// 因此使用已在「开发管理 → 开发设置 → 服务器域名」配置好的 request / socket 合法域名。
 // 如需本机后端联调，把 USE_LOCAL_BACKEND 改为 true（恢复 127.0.0.1:3000 与开发登录）。
 const USE_LOCAL_BACKEND = false;
 
@@ -26,7 +28,7 @@ const CLOUD_CONFIG = {
   apiBaseUrl: CLOUD_RUN_ORIGIN,
   wsBaseUrl: `${CLOUD_RUN_ORIGIN.replace(/^https:/, 'wss:')}/ws`,
   devLogin: false,
-  useCloudContainer: true,
+  useCloudContainer: false,
   cloudEnvId: CLOUD_ENV_ID,
   cloudServiceName: CLOUD_SERVICE_NAME,
 } as const;
