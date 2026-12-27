@@ -12,14 +12,10 @@ FROM deps AS build
 COPY apps/server apps/server
 RUN npm run build -w apps/server
 
-FROM node:20-bookworm-slim AS prod-deps
-WORKDIR /app
-ENV PRISMA_CLI_BINARY_TARGETS="native,debian-openssl-1.1.x,debian-openssl-3.0.x"
-COPY package.json package-lock.json ./
-COPY apps/server/package.json apps/server/package.json
-COPY apps/miniprogram/package.json apps/miniprogram/package.json
-COPY apps/server/prisma apps/server/prisma
-RUN npm ci --omit=dev --no-audit --no-fund && npm run db:generate -w apps/server
+# 复用 deps 阶段已经下载并生成好的 Prisma 引擎，只裁掉 devDependencies，
+# 避免第二次 npm ci / prisma generate 重复下载引擎导致云托管构建失败。
+FROM deps AS prod-deps
+RUN npm prune --omit=dev --no-audit --no-fund
 
 FROM node:20-bookworm-slim AS runtime
 WORKDIR /app
