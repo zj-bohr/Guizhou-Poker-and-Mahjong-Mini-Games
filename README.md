@@ -239,7 +239,7 @@ WX_SECCHECK_SCENE=2
    - request 合法域名：`https://<云托管域名>`；
    - socket 合法域名：`wss://<云托管域名>`；
    - 隐私保护指引：登录、昵称/头像（后续）、录音（P1）等接口。
-3. 用真实 AppID 替换 `project.config.json` 的 `touristappid`，在开发者工具中上传代码并设为体验版。
+3. `apps/miniprogram/project.config.json` 已预置 `wxb38462320970223f`；更换小程序主体时替换该文件里的 `appid`，在开发者工具中上传代码并设为体验版。
 4. 体验版 `envVersion=trial` 不显示开发登录，只走 `wx.login`。
 5. 不要把体验版提交为正式版发布（当前范围仅为体验版）。
 
