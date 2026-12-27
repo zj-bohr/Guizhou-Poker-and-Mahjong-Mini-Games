@@ -146,9 +146,10 @@ curl https://express-0yfe-373704-5-1582304032.sh.run.tcloudbase.com/readyz
 
 ## 5. 小程序后台仍需你点击的操作
 
-1. 微信公众平台 → 开发管理 → 开发设置 → 服务器域名：
-   - request 合法域名：`https://express-0yfe-373704-5-1582304032.sh.run.tcloudbase.com`
-   - socket 合法域名：`wss://express-0yfe-373704-5-1582304032.sh.run.tcloudbase.com`
-2. 微信公众平台 → 成员管理 → 体验成员：添加 2–3 个测试微信号。
-3. `apps/miniprogram/project.config.json` 中把 `touristappid` 替换为真实 AppID。
-4. 微信开发者工具导入 `apps/miniprogram`，上传代码并在公众平台设为体验版（不要发布正式版）。
+1. **无需配置服务器域名**：体验版/正式版默认启用 `useCloudContainer=true`，通过 `wx.cloud.callContainer` 与 `wx.cloud.connectContainer` 走私有的云托管协议访问本环境服务。只有把 `useCloudContainer` 改成 `false` 回退公网域名时，才需要配置 request/socket 合法域名。
+2. 小程序后台「设置 → 功能设置 → 基础库最低版本设置」设为 `2.23.0` 或以上。
+3. 小程序后台「管理 → 成员管理 → 体验成员」添加 2–3 个测试微信号。
+4. 填写「设置 → 服务内容声明 → 用户隐私保护指引」。
+5. `apps/miniprogram/project.config.json` 已预置 AppID `wxb38462320970223f`。
+6. 用小程序管理员微信登录微信开发者工具，导入 `apps/miniprogram`，上传代码并在公众平台「管理 → 版本管理 → 开发版本」设为体验版（不要发布正式版）。
+7. 如果扫码后总进入公众号后台，说明当前登录的是公众号账号：请用注册小程序的邮箱 `2838461487@qq.com` 在无痕窗口登录 `https://mp.weixin.qq.com` 的小程序入口，或在小程序后台确认管理员微信。

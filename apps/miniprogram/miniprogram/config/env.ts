@@ -5,10 +5,17 @@ export interface EnvConfig {
   apiBaseUrl: string;
   wsBaseUrl: string;
   devLogin: boolean;
+  /** 体验版/正式版走微信云托管私有协议（callContainer / connectContainer），无需配置服务器域名 */
+  useCloudContainer: boolean;
+  cloudEnvId: string;
+  cloudServiceName: string;
 }
 
-// 当前微信云托管服务（express-0yfe）的公网访问域名。
-// 如果重新创建服务或绑定自定义域名，请同步修改这里。
+// 当前微信云托管环境与服务；使用私有协议时不需要在小程序后台配置服务器域名。
+export const CLOUD_ENV_ID = 'prod-d7gm6t0mx89e9edf4';
+export const CLOUD_SERVICE_NAME = 'express-0yfe';
+
+// 公网访问域名，仅作为未启用云托管私有协议时的回退地址。
 const CLOUD_RUN_ORIGIN = 'https://express-0yfe-373704-5-1582304032.sh.run.tcloudbase.com';
 
 const CONFIGS: Record<RuntimeEnv, EnvConfig> = {
@@ -17,18 +24,27 @@ const CONFIGS: Record<RuntimeEnv, EnvConfig> = {
     apiBaseUrl: 'http://127.0.0.1:3000',
     wsBaseUrl: 'ws://127.0.0.1:3000/ws',
     devLogin: true,
+    useCloudContainer: false,
+    cloudEnvId: CLOUD_ENV_ID,
+    cloudServiceName: CLOUD_SERVICE_NAME,
   },
   trial: {
     runtime: 'trial',
     apiBaseUrl: CLOUD_RUN_ORIGIN,
     wsBaseUrl: `${CLOUD_RUN_ORIGIN.replace(/^https:/, 'wss:')}/ws`,
     devLogin: false,
+    useCloudContainer: true,
+    cloudEnvId: CLOUD_ENV_ID,
+    cloudServiceName: CLOUD_SERVICE_NAME,
   },
   release: {
     runtime: 'release',
     apiBaseUrl: CLOUD_RUN_ORIGIN,
     wsBaseUrl: `${CLOUD_RUN_ORIGIN.replace(/^https:/, 'wss:')}/ws`,
     devLogin: false,
+    useCloudContainer: true,
+    cloudEnvId: CLOUD_ENV_ID,
+    cloudServiceName: CLOUD_SERVICE_NAME,
   },
 };
 

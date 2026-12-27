@@ -93,12 +93,12 @@ Compose 的 `app` 服务会先执行 `prisma migrate deploy` 再启动 `dist/mai
 ### 4. 运行小程序端
 
 1. 用微信开发者工具导入目录 `apps/miniprogram`（不是仓库根目录）。
-2. `project.config.json` 默认 `appid` 为 `touristappid`；真实微信登录与体验版需替换为你的小程序 AppID。
-3. 本地开发保持 `project.config.json` 的 `urlCheck: false`（或不校验合法域名），后端地址见 `apps/miniprogram/miniprogram/config/env.ts`：
-   - `develop`：`http://127.0.0.1:3000` 与 `ws://127.0.0.1:3000/ws`，启用开发登录；
-   - `trial` / `release`：使用 `env.ts` 中的 `CLOUD_RUN_ORIGIN`（当前已填现有云托管服务域名 `https://express-0yfe-373704-5-1582304032.sh.run.tcloudbase.com`），不显示开发登录。
+2. `project.config.json` 已预置小程序 AppID `wxb38462320970223f`。
+3. 后端地址与传输方式见 `apps/miniprogram/miniprogram/config/env.ts`：
+   - `develop`：本机 `http://127.0.0.1:3000` 与 `ws://127.0.0.1:3000/ws`，启用开发登录；
+   - `trial` / `release`：走微信云托管私有协议（`wx.cloud.callContainer` + `wx.cloud.connectContainer`，环境 `prod-d7gm6t0mx89e9edf4`，服务 `express-0yfe`），**无需在小程序后台配置服务器域名**，不显示开发登录。
 4. 编译后在登录卡片输入测试账号（如 `alice`）并点击“开发登录”；在另一个开发者工具实例/多账号调试中用 `bob` 登录即可模拟多人。
-5. 体验版/真机需要 HTTPS/WSS 合法域名与部署后的后端，详见下文。
+5. 体验版需在公众平台把基础库最低版本设为 `2.23.0` 或以上（`connectContainer` 需要 2.21.1+）；如把 `useCloudContainer` 改为 `false` 回退公网域名，则需配置 request/socket 合法域名。
 
 本地开发登录规则：`devUserKey` 仅允许字母、数字、下划线、短横线；同一 key 始终对应同一用户，便于重复测试。生产环境启动校验会拒绝 `AUTH_DEV_LOGIN=true`。
 
@@ -238,14 +238,12 @@ WX_SECCHECK_SCENE=2
 
 ### 5. 小程序端配置与发布体验版
 
-1. 若更换云托管服务、绑定自定义域名或重新创建环境，修改 `apps/miniprogram/miniprogram/config/env.ts` 中的 `CLOUD_RUN_ORIGIN`（当前已填 `https://express-0yfe-373704-5-1582304032.sh.run.tcloudbase.com`）。
-2. 在小程序管理后台配置：
-   - request 合法域名：`https://<云托管域名>`；
-   - socket 合法域名：`wss://<云托管域名>`；
-   - 隐私保护指引：登录、昵称/头像（后续）、录音（P1）等接口。
-3. `apps/miniprogram/project.config.json` 已预置 `wxb38462320970223f`；更换小程序主体时替换该文件里的 `appid`，在开发者工具中上传代码并设为体验版。
-4. 体验版 `envVersion=trial` 不显示开发登录，只走 `wx.login`。
-5. 不要把体验版提交为正式版发布（当前范围仅为体验版）。
+1. 体验版/正式版默认启用 `useCloudContainer=true`，通过微信云托管私有协议调用本环境服务，**不需要配置服务器域名**；如更换环境或服务名，修改 `apps/miniprogram/miniprogram/config/env.ts` 中的 `CLOUD_ENV_ID` / `CLOUD_SERVICE_NAME`。
+2. 如果改为 `useCloudContainer=false` 回退公网域名，才需要在小程序后台配置 request/socket 合法域名（当前域名 `https://express-0yfe-373704-5-1582304032.sh.run.tcloudbase.com` 与 `wss://...`）。
+3. 在小程序后台「设置 → 功能设置 → 基础库最低版本设置」设为 `2.23.0` 或以上（`callContainer`/`connectContainer` 要求）；填写隐私保护指引（登录、昵称/头像（后续）、录音（P1）等）。
+4. `apps/miniprogram/project.config.json` 已预置 `wxb38462320970223f`；用小程序管理员微信登录开发者工具，上传代码并在公众平台设为体验版。
+5. 体验版 `envVersion=trial` 不显示开发登录，只走 `wx.login`。
+6. 不要把体验版提交为正式版发布（当前范围仅为体验版）。
 
 ### 6. 内容安全与隐私
 
@@ -262,7 +260,7 @@ WX_SECCHECK_SCENE=2
 - [ ] 以 `mode=spectate` 分享进入观战，只读、不占席位、人数上限与关闭观战踢出生效。
 - [ ] 断网重连后消息与状态恢复；房主解散后所有连接退出。
 - [ ] 云托管实例重启/多实例下 WebSocket 重连正常。
-- [ ] 小程序隐私保护指引、合法域名与体验版配置核对完成。
+- [ ] 小程序隐私保护指引、基础库最低版本（≥2.23.0）与体验版配置核对完成。
 
 ## 合规与安全说明
 

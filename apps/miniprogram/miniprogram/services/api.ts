@@ -17,13 +17,49 @@ export class ApiError extends Error {
 
 type HttpMethod = 'GET' | 'POST' | 'PUT' | 'DELETE';
 
+function normalizeBody(raw: unknown): any {
+  if (typeof raw === 'string') {
+    try {
+      return JSON.parse(raw);
+    } catch {
+      return raw;
+    }
+  }
+  return raw;
+}
+
+function settle<T>(
+  status: number,
+  rawBody: unknown,
+  resolve: (value: T) => void,
+  reject: (reason: ApiError) => void,
+): void {
+  const body = normalizeBody(rawBody);
+  if (status >= 200 && status < 300) {
+    resolve(body as T);
+    return;
+  }
+  const payload = body && typeof body === 'object' && body.error ? body.error : {};
+  if (status === 401) {
+    clearSession();
+  }
+  reject(
+    new ApiError(
+      status,
+      typeof payload.code === 'string' ? payload.code : 'HTTP_ERROR',
+      typeof payload.message === 'string' ? payload.message : '请求失败，请稍后重试',
+      payload.details,
+    ),
+  );
+}
+
 export function request<T>(
   method: HttpMethod,
   path: string,
   data?: Record<string, unknown>,
 ): Promise<T> {
   const env = getEnvConfig();
-  if (isPlaceholderApiUrl(env.apiBaseUrl)) {
+  if (!env.useCloudContainer && isPlaceholderApiUrl(env.apiBaseUrl)) {
     return Promise.reject(
       new ApiError(0, 'ENV_NOT_CONFIGURED', '服务地址尚未配置，请检查 config/env.ts'),
     );
@@ -34,6 +70,25 @@ export function request<T>(
   if (token) header.Authorization = `Bearer ${token}`;
 
   return new Promise<T>((resolve, reject) => {
+    if (env.useCloudContainer) {
+      // 微信云托管私有协议：不依赖服务器域名配置，直接调用本环境内的 express-0yfe 服务。
+      wx.cloud.callContainer({
+        config: { env: env.cloudEnvId },
+        path,
+        method,
+        data: data ?? {},
+        header: { 'X-WX-SERVICE': env.cloudServiceName, ...header },
+        timeout: 10000,
+        success: (response) => {
+          settle(response.statusCode, response.data, resolve, reject);
+        },
+        fail: () => {
+          reject(new ApiError(0, 'NETWORK_ERROR', '云托管服务连接失败，请检查网络后重试'));
+        },
+      });
+      return;
+    }
+
     wx.request({
       url: `${env.apiBaseUrl}${path}`,
       method,
@@ -41,24 +96,7 @@ export function request<T>(
       timeout: 10000,
       header,
       success: (response) => {
-        const status = response.statusCode;
-        const body = response.data as any;
-        if (status >= 200 && status < 300) {
-          resolve(body as T);
-          return;
-        }
-        const payload = body && typeof body === 'object' && body.error ? body.error : {};
-        if (status === 401) {
-          clearSession();
-        }
-        reject(
-          new ApiError(
-            status,
-            typeof payload.code === 'string' ? payload.code : 'HTTP_ERROR',
-            typeof payload.message === 'string' ? payload.message : '请求失败，请稍后重试',
-            payload.details,
-          ),
-        );
+        settle(response.statusCode, response.data, resolve, reject);
       },
       fail: () => {
         reject(new ApiError(0, 'NETWORK_ERROR', '网络连接失败，请检查网络后重试'));

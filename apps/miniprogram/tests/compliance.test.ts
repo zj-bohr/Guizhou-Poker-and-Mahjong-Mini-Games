@@ -80,5 +80,10 @@ describe('brand and compliance', () => {
     expect(release.devLogin).toBe(false);
     expect(trial.apiBaseUrl.startsWith('https://')).toBe(true);
     expect(trial.wsBaseUrl.startsWith('wss://')).toBe(true);
+    expect(develop.useCloudContainer).toBe(false);
+    expect(trial.useCloudContainer).toBe(true);
+    expect(release.useCloudContainer).toBe(true);
+    expect(trial.cloudEnvId).toBe('prod-d7gm6t0mx89e9edf4');
+    expect(trial.cloudServiceName).toBe('express-0yfe');
   });
 });

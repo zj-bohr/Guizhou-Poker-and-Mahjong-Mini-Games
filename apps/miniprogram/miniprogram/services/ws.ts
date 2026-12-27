@@ -19,6 +19,7 @@ const POLICY_CLOSE_CODES = [4401, 4403, 4404, 4000];
 
 export class RoomSocket {
   private socket: WechatMiniprogram.SocketTask | null = null;
+  private connecting = false;
   private stopped = false;
   private noReconnect = false;
   private authenticated = false;
@@ -30,15 +31,16 @@ export class RoomSocket {
   constructor(private readonly options: RoomSocketOptions) {}
 
   start(): void {
-    if (this.socket) return;
+    if (this.socket || this.connecting) return;
     this.stopped = false;
     this.noReconnect = false;
-    this.connect();
+    void this.connect();
   }
 
   stop(): void {
     this.stopped = true;
     this.noReconnect = true;
+    this.connecting = false;
     this.authenticated = false;
     this.clearTimers();
     const task = this.socket;
@@ -56,12 +58,12 @@ export class RoomSocket {
   /** 小程序回到前台时调用：如果连接已断开且未在重连计时中，立即重连。 */
   ensureConnected(): void {
     if (this.stopped || this.noReconnect) return;
-    if (this.socket) return;
+    if (this.socket || this.connecting) return;
     if (this.reconnectTimer) {
       clearTimeout(this.reconnectTimer);
       this.reconnectTimer = null;
     }
-    this.connect();
+    void this.connect();
   }
 
   isConnected(): boolean {
@@ -82,17 +84,44 @@ export class RoomSocket {
     return this.send({ type: 'sync', afterSeq });
   }
 
-  private connect(): void {
-    if (this.stopped || this.noReconnect || this.socket) return;
+  private async connect(): Promise<void> {
+    if (this.stopped || this.noReconnect || this.socket || this.connecting) return;
+    this.connecting = true;
     this.emitStatus(this.attempt > 0 ? 'reconnecting' : 'connecting');
 
-    let task: WechatMiniprogram.SocketTask;
+    const env = getEnvConfig();
     try {
-      task = wx.connectSocket({ url: getEnvConfig().wsBaseUrl });
+      let task: WechatMiniprogram.SocketTask;
+      if (env.useCloudContainer) {
+        // 微信云托管私有协议：无需配置 socket 合法域名。
+        const result = await wx.cloud.connectContainer({
+          config: { env: env.cloudEnvId },
+          service: env.cloudServiceName,
+          path: '/ws',
+        });
+        task = result.socketTask;
+      } else {
+        task = wx.connectSocket({ url: env.wsBaseUrl });
+      }
+      this.connecting = false;
+      if (this.stopped || this.noReconnect || this.socket) {
+        try {
+          task.close({ code: 1000, reason: 'client stop' });
+        } catch {
+          // 忽略关闭异常。
+        }
+        return;
+      }
+      this.attachTask(task);
     } catch {
+      this.connecting = false;
+      if (this.stopped || this.noReconnect) return;
+      this.emitStatus('reconnecting');
       this.scheduleReconnect();
-      return;
     }
+  }
+
+  private attachTask(task: WechatMiniprogram.SocketTask): void {
     this.socket = task;
 
     task.onOpen(() => {
@@ -159,6 +188,7 @@ export class RoomSocket {
 
   private handleDisconnect(code?: number, _reason?: string): void {
     this.socket = null;
+    this.connecting = false;
     this.authenticated = false;
     this.clearPing();
     if (this.stopped) return;
@@ -179,7 +209,7 @@ export class RoomSocket {
     this.attempt += 1;
     this.reconnectTimer = setTimeout(() => {
       this.reconnectTimer = null;
-      if (!this.stopped && !this.noReconnect) this.connect();
+      if (!this.stopped && !this.noReconnect) void this.connect();
     }, delay);
   }
 
