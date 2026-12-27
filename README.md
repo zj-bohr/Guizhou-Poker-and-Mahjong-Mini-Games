@@ -185,7 +185,10 @@ node scripts/deploy-cloudrun.mjs --yes
    - 运行时账号 `pds_app`：`SELECT, INSERT, UPDATE, DELETE ON pds.*`；
    - 若使用 `RUN_MIGRATIONS_ON_START=true`，追加 `CREATE, ALTER, DROP, INDEX, REFERENCES`，或另建迁移账号 `pds_migrator` 只用于迁移。
    - 主机填 `%`（仅内网访问时）或云托管所在网段；不要开启公网地址，不要用 root 运行服务。`prisma migrate deploy` 不需要影子数据库。
-2. **Redis**：**微信云托管当前不内置 Redis**。用云托管绑定的腾讯云账号登录腾讯云控制台，在**上海地域**购买云数据库 Redis，然后在云托管控制台「设置 → 私有网络设置 / 资源互联」授权同一 VPC，使用 Redis 内网 IP 配置 `REDIS_URL`；如页面提示需要互联资源包，按指引开通。临时替代方案是在云托管新建一个仅内网访问的 `redis:7-alpine` 服务（端口 6379），但容器临时存储无持久化，重新部署会丢数据，不建议长期使用。
+2. **Redis**：**微信云托管当前不内置 Redis**。有两种方式：
+   - 推荐长期方案：用云托管绑定的腾讯云账号在**上海地域**购买云数据库 Redis，然后在云托管控制台「设置 → 私有网络设置 / 资源互联」授权同一 VPC，配置 Redis 内网 IP 到 `REDIS_URL`；
+   - 体验版零额外采购方案：在云托管新建一个仅内网访问的 `pds-redis` 服务，上传本仓库 `deploy/redis/`（基于 `redis:7-alpine`），端口 `6379`，实例数 `1–1`，用其内网域名配置 `REDIS_URL=redis://<内网域名>:6379/0`。该容器是临时存储，重启会丢数据，但 P0 的 token 缓存、限流和 Pub/Sub 可由 MySQL 事件日志兜底，适合体验版。
+   - 详细控制台路径、MySQL 实例选择与 CLI 步骤见 [微信云托管控制台操作教程](docs/cloudrun-console-tutorial.md)。
 3. **云托管服务**：服务 `express-0yfe` 开启公网访问，容器端口 `3000`，健康检查 `/healthz`。
 
 ### 2. 构建与部署容器
