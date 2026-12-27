@@ -18,33 +18,40 @@ export const CLOUD_SERVICE_NAME = 'express-0yfe';
 // 公网访问域名，仅作为未启用云托管私有协议时的回退地址。
 const CLOUD_RUN_ORIGIN = 'https://express-0yfe-373704-5-1582304032.sh.run.tcloudbase.com';
 
+// 默认所有环境（包括开发者工具模拟器/预览）都走云托管私有协议，便于直接用真实微信登录联调。
+// 如需本机后端联调，把 USE_LOCAL_BACKEND 改为 true（恢复 127.0.0.1:3000 与开发登录）。
+const USE_LOCAL_BACKEND = false;
+
+const CLOUD_CONFIG = {
+  apiBaseUrl: CLOUD_RUN_ORIGIN,
+  wsBaseUrl: `${CLOUD_RUN_ORIGIN.replace(/^https:/, 'wss:')}/ws`,
+  devLogin: false,
+  useCloudContainer: true,
+  cloudEnvId: CLOUD_ENV_ID,
+  cloudServiceName: CLOUD_SERVICE_NAME,
+} as const;
+
+const LOCAL_CONFIG = {
+  apiBaseUrl: 'http://127.0.0.1:3000',
+  wsBaseUrl: 'ws://127.0.0.1:3000/ws',
+  devLogin: true,
+  useCloudContainer: false,
+  cloudEnvId: CLOUD_ENV_ID,
+  cloudServiceName: CLOUD_SERVICE_NAME,
+} as const;
+
 const CONFIGS: Record<RuntimeEnv, EnvConfig> = {
   develop: {
     runtime: 'develop',
-    apiBaseUrl: 'http://127.0.0.1:3000',
-    wsBaseUrl: 'ws://127.0.0.1:3000/ws',
-    devLogin: true,
-    useCloudContainer: false,
-    cloudEnvId: CLOUD_ENV_ID,
-    cloudServiceName: CLOUD_SERVICE_NAME,
+    ...(USE_LOCAL_BACKEND ? LOCAL_CONFIG : CLOUD_CONFIG),
   },
   trial: {
     runtime: 'trial',
-    apiBaseUrl: CLOUD_RUN_ORIGIN,
-    wsBaseUrl: `${CLOUD_RUN_ORIGIN.replace(/^https:/, 'wss:')}/ws`,
-    devLogin: false,
-    useCloudContainer: true,
-    cloudEnvId: CLOUD_ENV_ID,
-    cloudServiceName: CLOUD_SERVICE_NAME,
+    ...CLOUD_CONFIG,
   },
   release: {
     runtime: 'release',
-    apiBaseUrl: CLOUD_RUN_ORIGIN,
-    wsBaseUrl: `${CLOUD_RUN_ORIGIN.replace(/^https:/, 'wss:')}/ws`,
-    devLogin: false,
-    useCloudContainer: true,
-    cloudEnvId: CLOUD_ENV_ID,
-    cloudServiceName: CLOUD_SERVICE_NAME,
+    ...CLOUD_CONFIG,
   },
 };
 

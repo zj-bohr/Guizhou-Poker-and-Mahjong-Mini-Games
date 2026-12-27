@@ -68,22 +68,18 @@ describe('brand and compliance', () => {
     expect(offenders).toEqual([]);
   });
 
-  it('only enables dev login and insecure local endpoints in the develop environment', async () => {
+  it('uses the cloud container private protocol by default in all environments', async () => {
     const { getEnvConfig } = await import('../miniprogram/config/env');
     const develop = getEnvConfig('develop');
     const trial = getEnvConfig('trial');
     const release = getEnvConfig('release');
-    expect(develop.devLogin).toBe(true);
-    expect(develop.apiBaseUrl.startsWith('http://127.0.0.1')).toBe(true);
-    expect(develop.wsBaseUrl.startsWith('ws://127.0.0.1')).toBe(true);
-    expect(trial.devLogin).toBe(false);
-    expect(release.devLogin).toBe(false);
+    for (const config of [develop, trial, release]) {
+      expect(config.devLogin).toBe(false);
+      expect(config.useCloudContainer).toBe(true);
+      expect(config.cloudEnvId).toBe('prod-d7gm6t0mx89e9edf4');
+      expect(config.cloudServiceName).toBe('express-0yfe');
+    }
     expect(trial.apiBaseUrl.startsWith('https://')).toBe(true);
     expect(trial.wsBaseUrl.startsWith('wss://')).toBe(true);
-    expect(develop.useCloudContainer).toBe(false);
-    expect(trial.useCloudContainer).toBe(true);
-    expect(release.useCloudContainer).toBe(true);
-    expect(trial.cloudEnvId).toBe('prod-d7gm6t0mx89e9edf4');
-    expect(trial.cloudServiceName).toBe('express-0yfe');
   });
 });
