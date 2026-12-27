@@ -159,11 +159,34 @@ npm run lint
 
 本项目按“云托管容器 + 托管/自建 MySQL + Redis”设计，不是微信云开发（不使用云函数/云数据库）。P0 不使用 COS；P1 语音将使用 COS 私有读。
 
+### 当前服务配置（已预置）
+
+- 环境 ID：`prod-d7gm6t0mx89e9edf4`
+- 服务名：`express-0yfe`
+- 公网域名：`https://express-0yfe-373704-5-1582304032.sh.run.tcloudbase.com`
+- 容器端口：`3000`；Dockerfile：根目录 `Dockerfile`；构建上下文：仓库根目录
+- 建议实例数：`1–1`（体验版单实例，避免启动迁移并发）；CPU 0.5 / 内存 1G，可按控制台规格调整
+- 健康检查：`/healthz`；就绪检查：`/readyz`
+
+生产环境变量文件：复制 `deploy/cloudrun.env.example` 为 `deploy/.env.production.local`（已被 `.gitignore` 忽略，不提交），填好真实值后可执行：
+
+```bash
+npm install --no-save @wxcloud/cli@2.3.3
+npx wxcloud login --appId <AppID> --privateKey <CLI密钥>
+node scripts/deploy-cloudrun.mjs --dry-run
+node scripts/deploy-cloudrun.mjs --yes
+```
+
+`CLI密钥` 在云托管控制台「设置 → CLI密钥」由管理员扫码生成；部署脚本不会打印密钥。也可以在控制台绑定 GitHub 仓库 `https://github.com/zj-bohr/Guizhou-Poker-and-Mahjong-Mini-Games.git` 后手动发布。
+
 ### 1. 准备基础设施
 
-1. 创建 MySQL 8 实例与数据库（如 `pds`），记录内网连接串。
-2. 创建 Redis 7 实例（与云托管服务同 VPC / 内网互通），记录连接串；确保 Redis 不暴露公网。
-3. 创建微信云托管环境与服务，服务端口 `3000`，健康检查路径 `/healthz`。
+1. **MySQL 8**：在云托管「MySQL」中开通/使用现有实例，库名 `pds`。新建专用账号（参考 `deploy/cloudrun/mysql-grants.sql`）：
+   - 运行时账号 `pds_app`：`SELECT, INSERT, UPDATE, DELETE ON pds.*`；
+   - 若使用 `RUN_MIGRATIONS_ON_START=true`，追加 `CREATE, ALTER, DROP, INDEX, REFERENCES`，或另建迁移账号 `pds_migrator` 只用于迁移。
+   - 主机填 `%`（仅内网访问时）或云托管所在网段；不要开启公网地址，不要用 root 运行服务。`prisma migrate deploy` 不需要影子数据库。
+2. **Redis**：**微信云托管当前不内置 Redis**。用云托管绑定的腾讯云账号登录腾讯云控制台，在**上海地域**购买云数据库 Redis，然后在云托管控制台「设置 → 私有网络设置 / 资源互联」授权同一 VPC，使用 Redis 内网 IP 配置 `REDIS_URL`；如页面提示需要互联资源包，按指引开通。临时替代方案是在云托管新建一个仅内网访问的 `redis:7-alpine` 服务（端口 6379），但容器临时存储无持久化，重新部署会丢数据，不建议长期使用。
+3. **云托管服务**：服务 `express-0yfe` 开启公网访问，容器端口 `3000`，健康检查 `/healthz`。
 
 ### 2. 构建与部署容器
 

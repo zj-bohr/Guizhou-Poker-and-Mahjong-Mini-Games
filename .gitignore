@@ -14,3 +14,4 @@ apps/miniprogram/project.private.config.json
 .vitest/
 .tmp/
 mysql-data/
+deploy/.env.production.local
