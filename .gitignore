@@ -17,3 +17,6 @@ mysql-data/
 deploy/.env.production.local
 deploy/.tools/
 云托管cli.txt
+deploy/*.key
+
+*.key
