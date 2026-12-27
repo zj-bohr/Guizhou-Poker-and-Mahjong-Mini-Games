@@ -15,4 +15,5 @@ apps/miniprogram/project.private.config.json
 .tmp/
 mysql-data/
 deploy/.env.production.local
+deploy/.tools/
 云托管cli.txt

@@ -7,10 +7,9 @@
  *   node scripts/deploy-redis-cloudrun.mjs --dry-run
  *   node scripts/deploy-redis-cloudrun.mjs
  */
-import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
+import { resolveWxcloudCli, runWxcloud } from './lib/wxcloud-cli.mjs';
 
 const argv = process.argv.slice(2);
 const dryRun = argv.includes('--dry-run');
@@ -18,19 +17,14 @@ const envFilePath = resolve(process.cwd(), 'deploy/.env.production.local');
 
 let cliBin = null;
 try {
-  cliBin = createRequire(import.meta.url).resolve('@wxcloud/cli/bin/run');
-} catch {
-  cliBin = null;
+  cliBin = resolveWxcloudCli();
+} catch (error) {
+  console.error(error instanceof Error ? error.message : String(error));
+  process.exit(1);
 }
 
 function runCli(cliArgs, capture = false) {
-  const command = cliBin ? process.execPath : 'wxcloud';
-  const args = cliBin ? [cliBin, ...cliArgs] : cliArgs;
-  return spawnSync(command, args, {
-    stdio: capture ? ['ignore', 'pipe', 'pipe'] : 'inherit',
-    encoding: 'utf8',
-    shell: !cliBin && process.platform === 'win32',
-  });
+  return runWxcloud(cliArgs, { cliBin, capture });
 }
 
 function parseEnv(text) {

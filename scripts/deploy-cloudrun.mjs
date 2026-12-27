@@ -12,10 +12,9 @@
  *   node scripts/deploy-cloudrun.mjs --yes       # 部署并跳过交互确认
  *   node scripts/deploy-cloudrun.mjs --yes --configure-service  # 仅在需改实例数/规格时加
  */
-import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
+import { resolveWxcloudCli, runWxcloud } from './lib/wxcloud-cli.mjs';
 
 const argv = process.argv.slice(2);
 const dryRun = argv.includes('--dry-run');
@@ -108,20 +107,14 @@ if (dryRun) {
 
 let cliBin = null;
 try {
-  const require = createRequire(import.meta.url);
-  cliBin = require.resolve('@wxcloud/cli/bin/run');
-} catch {
-  cliBin = null;
+  cliBin = resolveWxcloudCli();
+} catch (error) {
+  console.error(error instanceof Error ? error.message : String(error));
+  process.exit(1);
 }
 
 function runCli(cliArgs) {
-  if (cliBin) {
-    return spawnSync(process.execPath, [cliBin, ...cliArgs], { stdio: 'inherit' });
-  }
-  return spawnSync('wxcloud', cliArgs, {
-    stdio: 'inherit',
-    shell: process.platform === 'win32',
-  });
+  return runWxcloud(cliArgs, { cliBin });
 }
 
 const envParamsJson = JSON.stringify(deployEnv);
