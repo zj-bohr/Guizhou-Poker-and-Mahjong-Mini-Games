@@ -116,23 +116,31 @@ const listed = exec(['service:list', '--envId', envId, '--serviceName', serviceN
   ignoreFailure: true,
 });
 
-function findDomain(value) {
-  if (typeof value === 'string') return value;
+function findDomain(value, fromDomainKey = false) {
+  if (typeof value === 'string') {
+    const candidate = value.trim();
+    if (!fromDomainKey || !candidate) return null;
+    if (/^(success|ok|fail|error|true|false)$/i.test(candidate)) return null;
+    if (!candidate.includes('.') && !candidate.includes(':')) return null;
+    return candidate;
+  }
   if (Array.isArray(value)) {
     for (const item of value) {
-      const found = findDomain(item);
+      const found = findDomain(item, fromDomainKey);
       if (found) return found;
     }
     return null;
   }
   if (value && typeof value === 'object') {
     for (const [key, item] of Object.entries(value)) {
-      if (/internaldomain|innerdomain|privateDomain|domain/i.test(key) && typeof item === 'string') {
-        return item;
+      const domainKey = /internaldomain|innerdomain|privatedomain|domain/i.test(key);
+      if (domainKey) {
+        const found = findDomain(item, true);
+        if (found) return found;
       }
     }
     for (const item of Object.values(value)) {
-      const found = findDomain(item);
+      const found = findDomain(item, false);
       if (found) return found;
     }
   }
