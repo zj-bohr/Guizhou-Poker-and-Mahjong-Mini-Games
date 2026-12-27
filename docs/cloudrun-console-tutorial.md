@@ -40,7 +40,35 @@
 5. 云托管 MySQL 是 Serverless 架构，首次登录可能报错并自动激活，稍等一会儿再试一次即可（官方 MySQL 文档有说明）。
 6. 建好 `pds_app` 专用账号后，后续应用连接不要用 root；`DATABASE_URL` 使用内网地址 + `pds_app` + 库名 `pds`。
 
-新建账号权限见 `deploy/cloudrun/mysql-grants.sql`，推荐运行时账号只勾 `SELECT, INSERT, UPDATE, DELETE`，若开启 `RUN_MIGRATIONS_ON_START=true` 再补上 `CREATE, ALTER, DROP, INDEX, REFERENCES`。主机填 `%`，不要开启数据库公网地址。
+### 「新建账号」表单逐项填写
+
+先用 root 在 DMC SQL 窗口创建数据库（如果还没有）：
+
+```sql
+CREATE DATABASE IF NOT EXISTS pds CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
+
+然后回到「MySQL → 账号管理 → 新建账号」：
+
+| 字段 | 填写 |
+| --- | --- |
+| 账号名 | `pds_app` |
+| 主机 | `%`（不开放数据库公网地址时，仅云托管内网可访问；若以后开启公网地址，应改为云托管内网网段） |
+| 权限范围 | 优先选「对象级特权 / 指定数据库」→ `pds`；若控制台只有全局权限，则选全局 |
+| 权限项（勾选） | `SELECT`、`INSERT`、`UPDATE`、`DELETE`、`CREATE`、`ALTER`、`DROP`、`INDEX`、`REFERENCES`（因为部署时 `RUN_MIGRATIONS_ON_START=true`，容器启动会执行 `prisma migrate deploy`，需要建表/改表权限；如另有 `LOCK TABLES` 也可一并勾选） |
+| 密码 | 自己生成 8–64 位强密码，至少包含大写字母、小写字母、数字、符号中的任意三种；**不要发到聊天或提交仓库** |
+| 确认密码 | 与上面一致 |
+| 备注 | `偏刀水家庭娱乐后端应用` |
+
+创建成功后，把密码填入本地 `deploy/.env.production.local` 的 `DATABASE_URL`：
+
+```text
+DATABASE_URL=mysql://pds_app:<你设置的密码>@<云托管MySQL内网地址>:3306/pds
+```
+
+注意：若「内网地址」已包含 `:3306`，URL 中不要再重复写端口。
+
+更多最小权限方案见 `deploy/cloudrun/mysql-grants.sql`：运行时账号只给 DML，另建 `pds_migrator` 给 DDL 并关闭 `RUN_MIGRATIONS_ON_START`。
 
 ## 3. 没有预算买云数据库 Redis 时：用云托管内网 Redis 服务
 
